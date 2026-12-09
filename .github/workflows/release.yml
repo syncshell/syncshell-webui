@@ -74,15 +74,15 @@ jobs:
         with:
           app-id: ${{ vars.SYNCSHELL_APP_ID }}
           private-key: ${{ secrets.SYNCSHELL_APP_PRIVATE_KEY }}
-          owner: omarchy-QOL
+          owner: syncshell
           repositories: syncshell
           permission-contents: write
       - name: Verify plugin repository access
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run:
-          test "$(gh api repos/omarchy-QOL/syncshell --jq .full_name)" =
-          "omarchy-QOL/syncshell"
+          test "$(gh api repos/syncshell/syncshell --jq .full_name)" =
+          "syncshell/syncshell"
 
   publish:
     needs: [test, handoff-credentials]
@@ -117,7 +117,7 @@ jobs:
         with:
           app-id: ${{ vars.SYNCSHELL_APP_ID }}
           private-key: ${{ secrets.SYNCSHELL_APP_PRIVATE_KEY }}
-          owner: omarchy-QOL
+          owner: syncshell
           repositories: syncshell
           permission-contents: write
       - name: Notify pinned plugin update
@@ -126,7 +126,7 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           checksum=$(cut -d ' ' -f 1 release/*.sha256)
-          gh api repos/omarchy-QOL/syncshell/dispatches \
+          gh api repos/syncshell/syncshell/dispatches \
             -f event_type=webui-release \
             -f "client_payload[version]=${RELEASE_TAG#v}" \
             -f "client_payload[sha256]=$checksum"
