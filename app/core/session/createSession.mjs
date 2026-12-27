@@ -232,6 +232,7 @@ export function createSession(
     update({
       ...state,
       online: true,
+      loaded: true,
       error: null,
       config,
       system,

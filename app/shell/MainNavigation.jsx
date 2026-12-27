@@ -37,6 +37,7 @@ export function MainNavigation({
   api,
   authenticated,
   config,
+  loaded,
   name,
   onAction,
   self,
@@ -45,6 +46,7 @@ export function MainNavigation({
   const { t } = useLocale();
   function open(event, action, close) {
     event.preventDefault();
+    if (event.currentTarget.getAttribute('aria-disabled') === 'true') return;
     close();
     onAction(action);
   }
@@ -107,9 +109,10 @@ export function MainNavigation({
             >
               {({ close }) => (
                 <>
-                  <li>
+                  <li class={loaded ? undefined : 'disabled'}>
                     <a
                       href="#settings"
+                      aria-disabled={!loaded}
                       onClick={(event) =>
                         open(event, { type: 'settings' }, close)
                       }
@@ -117,9 +120,10 @@ export function MainNavigation({
                       {t('Settings')}
                     </a>
                   </li>
-                  <li>
+                  <li class={loaded ? undefined : 'disabled'}>
                     <a
                       href="#advanced"
+                      aria-disabled={!loaded}
                       onClick={(event) =>
                         open(event, { type: 'advanced' }, close)
                       }
@@ -127,9 +131,10 @@ export function MainNavigation({
                       {t('Advanced')}
                     </a>
                   </li>
-                  <li>
+                  <li class={loaded ? undefined : 'disabled'}>
                     <a
                       href="#identification"
+                      aria-disabled={!loaded}
                       onClick={(event) =>
                         open(
                           event,

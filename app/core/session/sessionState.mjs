@@ -4,6 +4,7 @@ import { endedTransfers, transferProgress } from './transferState.mjs';
 export function createInitialState() {
   return {
     online: false,
+    loaded: false,
     ready: false,
     error: null,
     config: { folders: [], devices: [], options: {}, gui: {} },

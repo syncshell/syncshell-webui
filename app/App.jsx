@@ -100,6 +100,7 @@ export function App() {
         api={api}
         authenticated={authenticated}
         config={state.config}
+        loaded={state.loaded}
         name={name}
         onAction={openAction}
         self={self}
@@ -221,6 +222,7 @@ export function App() {
                       )}
                       <button
                         class="btn btn-sm btn-default"
+                        disabled={!state.loaded}
                         onClick={() => openAction({ type: 'add-folder' })}
                       >
                         <Icon name="plus" /> {t('Add Folder')}
@@ -309,6 +311,7 @@ export function App() {
                         )}
                         <button
                           class="btn btn-sm btn-default"
+                          disabled={!state.loaded}
                           onClick={() => openAction({ type: 'add-device' })}
                         >
                           {t('Add Remote Device')}
