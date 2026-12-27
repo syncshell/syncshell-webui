@@ -1,17 +1,16 @@
-import { test, expect } from './playwright-fixtures.mjs';
+import { keepConfig, test, expect } from './playwright-fixtures.mjs';
 
 test('editor enforces folder restrictions and orders attribute rules', async ({
   page,
   syncthing,
 }) => {
-  let saved;
-  syncthing.configure({ folder: { blockIndexing: true } });
-  await page.route('**/rest/config', async (route) => {
-    if (route.request().method() === 'PUT') {
-      saved = route.request().postDataJSON();
-      return route.fulfill({ status: 200, body: '' });
-    }
-    return route.fallback();
+  syncthing.configure();
+  const config = await keepConfig(page, (value) => {
+    Object.assign(value.folders[0], {
+      label: 'Folder under test',
+      blockIndexing: true,
+    });
+    return value;
   });
   await page.goto('/');
   await page.getByRole('button', { name: /Folder under test/ }).click();
@@ -74,7 +73,7 @@ test('editor enforces folder restrictions and orders attribute rules', async ({
   ).toHaveValue('*');
   await dialog.getByRole('button', { name: /Save/ }).click();
   await expect(dialog).toHaveCount(0);
-  expect(saved.folders[0].xattrFilter.entries).toEqual([
+  expect(config.current().folders[0].xattrFilter.entries).toEqual([
     { match: 'user.secret.*', permit: false },
     { match: '*', permit: true },
   ]);
@@ -85,25 +84,17 @@ test('a new folder stays paused through ignore load/save failures and retries', 
   syncthing,
 }) => {
   syncthing.configure();
-  let config,
-    ignoreReads = 0,
+  let ignoreReads = 0,
     ignoreWrites = 0;
   const operations = [];
-  await page.route('**/rest/config', async (route) => {
-    if (route.request().method() === 'PUT') {
-      config = route.request().postDataJSON();
-      operations.push({
-        type: 'config',
-        paused: config.folders.find((folder) => folder.id === 'editor-new')
-          ?.paused,
-      });
-      return route.fulfill({ status: 200, body: '' });
-    }
-    const value = await (await route.fetch()).json();
+  const config = await keepConfig(page, (value) => {
     value.defaults.ignores.lines = ['*.tmp', '// default'];
     value.defaults.folder.path = '/test/default';
-    await route.fulfill({ json: value });
+    return value;
   });
+  const isPaused = () =>
+    config.current().folders.find((folder) => folder.id === 'editor-new')
+      ?.paused;
   await page.route('**/rest/system/browse?*', (route) =>
     route.fulfill({ json: ['/test/folder'] }),
   );
@@ -173,7 +164,8 @@ test('a new folder stays paused through ignore load/save failures and retries', 
   await save.click();
   await expect(dialog).toContainText('test ignore load failed');
   await expect(save).toBeDisabled();
-  expect(operations).toEqual([{ type: 'config', paused: true }]);
+  expect(isPaused()).toBe(true);
+  expect(operations).toEqual([]);
   await dialog.getByRole('button', { name: 'Retry', exact: true }).click();
   await expect(
     dialog.getByRole('textbox', { name: 'Ignore Patterns', exact: true }),
@@ -181,11 +173,13 @@ test('a new folder stays paused through ignore load/save failures and retries', 
   await save.click();
   await expect(dialog).toContainText('test ignore write failed');
   expect(operations.at(-1).type).toBe('ignores');
-  expect(
-    config.folders.find((folder) => folder.id === 'editor-new').paused,
-  ).toBe(true);
+  expect(isPaused()).toBe(true);
   await save.click();
   await expect(dialog).toHaveCount(0);
-  expect(operations.at(-1)).toEqual({ type: 'config', paused: false });
+  expect(config.writes.at(-1)).toEqual({
+    method: 'PATCH',
+    path: 'folders/editor-new',
+    body: { paused: false },
+  });
   expect(ignoreWrites).toBe(2);
 });

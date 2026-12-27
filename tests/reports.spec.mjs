@@ -1,17 +1,4 @@
-import { test, expect } from './playwright-fixtures.mjs';
-
-async function captureConfig(page, edit) {
-  let config;
-  await page.route('**/rest/config', async (route) => {
-    if (route.request().method() === 'PUT') {
-      config = route.request().postDataJSON();
-      return route.fulfill({ status: 200, body: '' });
-    }
-    config ||= await edit(await (await route.fetch()).json(), route);
-    await route.fulfill({ json: config });
-  });
-  return () => config;
-}
+import { keepConfig, test, expect } from './playwright-fixtures.mjs';
 
 for (const { name, accepted, answer, result } of [
   {
@@ -35,7 +22,7 @@ for (const { name, accepted, answer, result } of [
 ])
   test(name, async ({ page, syncthing }) => {
     syncthing.configure();
-    const config = await captureConfig(page, (value) => {
+    const { current: config } = await keepConfig(page, (value) => {
       value.options.urAccepted = accepted;
       value.options.urSeen = 0;
       return value;

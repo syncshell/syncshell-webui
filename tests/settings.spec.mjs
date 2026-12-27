@@ -1,4 +1,4 @@
-import { test, expect } from './playwright-fixtures.mjs';
+import { keepConfig, test, expect } from './playwright-fixtures.mjs';
 
 async function openSettings(page, advanced = false) {
   await page.getByRole('link', { name: /Actions/ }).click();
@@ -16,25 +16,21 @@ test('settings drafts survive default editing and ignored-list changes', async (
   syncthing,
 }) => {
   syncthing.configure();
-  let original, saved;
-  await page.route('**/rest/config', async (route) => {
-    if (route.request().method() === 'PUT') {
-      saved = route.request().postDataJSON();
-      return route.fulfill({ status: 200, body: '' });
-    }
-    original = await (await route.fetch()).json();
-    const peer = original.devices[1].deviceID;
-    original.remoteIgnoredDevices = [
+  let original;
+  const config = await keepConfig(page, (value) => {
+    const peer = value.devices[1].deviceID;
+    value.remoteIgnoredDevices = [
       { deviceID: peer, name: 'Ignored example', time: '2026-09-01T12:00:00Z' },
     ];
-    original.devices[1].ignoredFolders = [
+    value.devices[1].ignoredFolders = [
       {
         id: 'ignored-folder',
         label: 'Ignored folder',
         time: '2026-09-01T12:00:00Z',
       },
     ];
-    await route.fulfill({ json: original });
+    original = structuredClone(value);
+    return value;
   });
   await page.goto('/');
   await expect(page.locator('.dashboard-folders .panel-heading')).toBeVisible();
@@ -60,8 +56,8 @@ test('settings drafts survive default editing and ignored-list changes', async (
     .fill('*.tmp\n\n# retained empty line');
   await defaults.getByRole('button', { name: /Save/, exact: false }).click();
   await expect(defaults).toHaveCount(0);
-  expect(saved.defaults.folder.label).toBe('Future folder');
-  expect(saved.defaults.ignores.lines).toEqual([
+  expect(config.current().defaults.folder.label).toBe('Future folder');
+  expect(config.current().defaults.ignores.lines).toEqual([
     '*.tmp',
     '',
     '# retained empty line',
@@ -79,17 +75,19 @@ test('settings drafts survive default editing and ignored-list changes', async (
   await dialog.getByRole('button', { name: 'Unignore', exact: true }).click();
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(dialog).toHaveCount(0);
-  expect(saved.remoteIgnoredDevices).toEqual([]);
-  expect(saved.devices[1].ignoredFolders).toEqual([]);
-  expect(saved.defaults.folder.label).toBe('Future folder');
-  expect(saved.defaults.ignores.lines).toEqual([
+  expect(config.current().remoteIgnoredDevices).toEqual([]);
+  expect(config.current().devices[1].ignoredFolders).toEqual([]);
+  expect(config.current().defaults.folder.label).toBe('Future folder');
+  expect(config.current().defaults.ignores.lines).toEqual([
     '*.tmp',
     '',
     '# retained empty line',
   ]);
-  expect(saved.folders).toEqual(original.folders);
+  expect(config.current().folders).toEqual(original.folders);
   expect(
-    saved.devices.some((device) => device.name === 'Unsaved device label'),
+    config
+      .current()
+      .devices.some((device) => device.name === 'Unsaved device label'),
   ).toBe(true);
 });
 
@@ -127,14 +125,7 @@ test('advanced changes stay in the draft until save or explicit discard', async 
   syncthing,
 }) => {
   syncthing.configure();
-  let saved;
-  await page.route('**/rest/config', async (route) => {
-    if (route.request().method() === 'PUT') {
-      saved = route.request().postDataJSON();
-      return route.fulfill({ status: 200, body: '' });
-    }
-    await route.continue();
-  });
+  const config = await keepConfig(page);
   await page.goto('/');
   await expect(page.locator('.dashboard-folders .panel-heading')).toBeVisible();
   let dialog = await openSettings(page, true);
@@ -146,7 +137,7 @@ test('advanced changes stay in the draft until save or explicit discard', async 
   const initial = await interval.inputValue();
   await interval.fill('17');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-  expect(saved).toBeUndefined();
+  expect(config.writes).toEqual([]);
   await page
     .getByRole('dialog', { name: 'Discard Changes', exact: true })
     .getByRole('button', { name: 'Discard Changes', exact: true })
@@ -161,5 +152,11 @@ test('advanced changes stay in the draft until save or explicit discard', async 
   await interval.fill('17');
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(dialog).toHaveCount(0);
-  expect(saved.options.reconnectionIntervalS).toBe(17);
+  expect(config.writes).toEqual([
+    {
+      method: 'PATCH',
+      path: 'options',
+      body: { reconnectionIntervalS: 17 },
+    },
+  ]);
 });

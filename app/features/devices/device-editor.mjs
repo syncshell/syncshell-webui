@@ -1,3 +1,7 @@
+import {
+  applyEdits,
+  applyEntryEdits,
+} from '../../core/config/configChanges.mjs';
 import { cloneConfig, setValue } from '../../core/config/configValues.mjs';
 
 const field = (action, path, label, type = 'text', options) => ({
@@ -99,10 +103,33 @@ export function deviceEditorFieldState(field, draft, myID) {
   };
 }
 
+export function deviceShares(folders, deviceID) {
+  return Object.fromEntries(
+    folders.map((folder) => {
+      const member = folder.devices.find(
+        (device) => device.deviceID === deviceID,
+      );
+      return [
+        folder.id,
+        { selected: !!member, password: member?.encryptionPassword || '' },
+      ];
+    }),
+  );
+}
+
+function applyShare(folder, deviceID, { selected, password }) {
+  const member = folder.devices.find((item) => item.deviceID === deviceID);
+  if (!selected)
+    folder.devices = folder.devices.filter((item) => item !== member);
+  else if (member) member.encryptionPassword = password || '';
+  else folder.devices.push({ deviceID, encryptionPassword: password || '' });
+}
+
 export async function saveDeviceEditor({
   session,
   api,
   state,
+  original,
   draft,
   isNew,
   shares,
@@ -111,7 +138,11 @@ export async function saveDeviceEditor({
   const value = cloneConfig(draft);
   if (defaults) {
     return session.changeConfig((config) => {
-      config.defaults.device = value;
+      config.defaults.device = applyEdits(
+        config.defaults.device,
+        original,
+        value,
+      );
     });
   }
 
@@ -140,31 +171,26 @@ export async function saveDeviceEditor({
     throw new Error('A device with that ID is already added.');
   }
 
+  const before = deviceShares(state.config.folders, value.deviceID);
   return session.changeConfig((config) => {
-    config.devices = [
-      ...config.devices.filter((item) => item.deviceID !== value.deviceID),
+    if (
+      isNew &&
+      config.devices.some((item) => item.deviceID === value.deviceID)
+    )
+      throw new Error('A device with that ID is already added.');
+    config.devices = applyEntryEdits(
+      config.devices,
+      isNew ? undefined : original,
       value,
-    ];
+    );
     for (const folder of config.folders) {
-      const present = folder.devices.some(
-        (item) => item.deviceID === value.deviceID,
-      );
-      if (shares[folder.id]?.selected && !present) {
-        folder.devices.push({
-          deviceID: value.deviceID,
-          encryptionPassword: shares[folder.id].password || '',
-        });
-      }
-      if (shares[folder.id]?.selected && present) {
-        folder.devices.find(
-          (item) => item.deviceID === value.deviceID,
-        ).encryptionPassword = shares[folder.id].password || '';
-      }
-      if (!shares[folder.id]?.selected && present) {
-        folder.devices = folder.devices.filter(
-          (item) => item.deviceID !== value.deviceID,
-        );
-      }
+      const share = shares[folder.id];
+      if (
+        share &&
+        (share.selected !== before[folder.id]?.selected ||
+          (share.selected && share.password !== before[folder.id].password))
+      )
+        applyShare(folder, value.deviceID, share);
     }
   });
 }

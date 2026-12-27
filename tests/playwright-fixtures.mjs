@@ -37,6 +37,60 @@ function pendingEventRequest(route, pending) {
     });
 }
 
+function writeEntries(list, key, entries) {
+  for (const entry of entries) {
+    const index = list.findIndex((item) => item[key] === entry[key]);
+    if (index < 0) list.push(entry);
+    else list[index] = entry;
+  }
+}
+
+function writeConfig(config, method, path, body) {
+  const [section, name] = path;
+  if (!section) return body;
+  if (section === 'folders' || section === 'devices') {
+    const key = section === 'folders' ? 'id' : 'deviceID';
+    const list = config[section];
+    if (!name) writeEntries(list, key, [body].flat());
+    else if (method === 'DELETE')
+      config[section] = list.filter((item) => item[key] !== name);
+    else
+      Object.assign(
+        list.find((item) => item[key] === name),
+        body,
+      );
+  } else if (section === 'defaults') Object.assign(config.defaults[name], body);
+  else Object.assign(config[section], body);
+  return config;
+}
+
+/**
+ * Keeps the configuration of the test daemon in memory. Changes are applied as
+ * Syncthing would, but never reach the daemon.
+ */
+export async function keepConfig(page, edit = (value) => value) {
+  const writes = [];
+  let config;
+  await page.route(/\/rest\/config(?:\/|$)/, async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname
+      .split('/rest/config')[1]
+      .split('/')
+      .filter(Boolean)
+      .map(decodeURIComponent);
+    if (request.method() !== 'GET') {
+      const body = request.postDataJSON();
+      writes.push({ method: request.method(), path: path.join('/'), body });
+      config = writeConfig(config, request.method(), path, body);
+      return route.fulfill({ status: 200, body: '' });
+    }
+    if (path.length) return route.fallback();
+    config ||= await edit(await (await route.fetch()).json(), route);
+    return route.fulfill({ json: config });
+  });
+  return { current: () => config, writes };
+}
+
 async function installSyncthingRoutes(page, state, pending) {
   await page.route('**/rest/config', async (route) => {
     const config = await (await route.fetch()).json();

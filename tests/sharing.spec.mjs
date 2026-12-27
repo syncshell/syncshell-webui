@@ -1,17 +1,4 @@
-import { test, expect } from './playwright-fixtures.mjs';
-
-async function captureConfig(page, edit) {
-  let config;
-  await page.route('**/rest/config', async (route) => {
-    if (route.request().method() === 'PUT') {
-      config = route.request().postDataJSON();
-      return route.fulfill({ status: 200, body: '' });
-    }
-    config ||= await edit(await (await route.fetch()).json(), route);
-    await route.fulfill({ json: config });
-  });
-  return () => config;
-}
+import { keepConfig, test, expect } from './playwright-fixtures.mjs';
 
 test('pending encrypted sharing keeps its password across device toggles', async ({
   page,
@@ -19,7 +6,7 @@ test('pending encrypted sharing keeps its password across device toggles', async
 }) => {
   syncthing.configure();
   let peer;
-  const config = await captureConfig(page, async (value, route) => {
+  const { current: config } = await keepConfig(page, async (value, route) => {
     const status = await (
       await route.fetch({
         url: new URL(

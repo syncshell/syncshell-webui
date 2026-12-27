@@ -3,6 +3,8 @@
 
 import { completionTotal, connectionRates } from './connectionState.mjs';
 import { createEventStream as defaultEventStream } from './createEventStream.mjs';
+import { cloneConfig } from '../config/configValues.mjs';
+import { applyEdits, configRequests } from '../config/configChanges.mjs';
 import { createInitialState, reduceDaemonEvent } from './sessionState.mjs';
 
 export async function runReportedSessionAction(action, reportError) {
@@ -28,6 +30,7 @@ export function createSession(
   let refreshInterval;
   let hydrating;
   let previousConnectionTime = 0;
+  let configEvents = 0;
 
   function update(next) {
     if (controller?.signal.aborted) return;
@@ -164,6 +167,23 @@ export function createSession(
     );
   }
 
+  // An event that arrived meanwhile brought a newer configuration.
+  const unlessNewer = (config, seenEvents) =>
+    seenEvents === configEvents ? config : state.config;
+
+  async function refreshConfig() {
+    const seenEvents = configEvents;
+    const [config, inSync] = await Promise.all([
+      read('config'),
+      read('config/insync'),
+    ]);
+    update({
+      ...state,
+      config: unlessNewer(config, seenEvents),
+      configInSync: inSync.configInSync,
+    });
+  }
+
   async function hydrateSession() {
     const [
       config,
@@ -293,6 +313,7 @@ export function createSession(
       update({ ...state, online: false, error });
     },
     onEvent(event) {
+      if (event.type === 'ConfigSaved') configEvents++;
       update(reduceDaemonEvent(state, event));
       runDaemonEventEffects(event);
     },
@@ -311,21 +332,35 @@ export function createSession(
     await events.stop();
   }
 
-  async function saveConfig(config) {
+  async function send(requests) {
     try {
-      await api.put('config', { body: config, signal: controller.signal });
-      update({ ...state, config });
-      const inSync = await read('config/insync');
-      update({ ...state, configInSync: inSync.configInSync });
+      for (const { method, path, body } of requests)
+        await api.request(method, path, { body, signal: controller.signal });
     } catch (error) {
       rethrowCommandError(error);
     }
+    // It is saved. Failing to read it back is a problem of the connection.
+    if (requests.length) await refreshConfig().catch(fail);
   }
 
-  function changeConfig(edit) {
-    const config = JSON.parse(JSON.stringify(state.config));
-    edit(config);
-    return saveConfig(config);
+  /** Edits the configuration as Syncthing has it now, not as shown here. */
+  async function changeConfig(edit) {
+    let current;
+    try {
+      current = await read('config');
+    } catch (error) {
+      rethrowCommandError(error);
+    }
+    const next = cloneConfig(current);
+    edit(next);
+    await send(configRequests(current, next));
+  }
+
+  /** Saves what was edited in a copy of the whole configuration. */
+  function saveConfig(before, after) {
+    return changeConfig((config) =>
+      Object.assign(config, applyEdits(config, before, after)),
+    );
   }
 
   function setPaused(kind, id, paused) {

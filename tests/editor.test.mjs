@@ -25,6 +25,7 @@ import {
   deviceEditorFieldState,
   prepareDeviceEditorAction,
   reduceDeviceDraft,
+  deviceShares,
   saveDeviceEditor,
 } from '../app/features/devices/device-editor.mjs';
 
@@ -560,9 +561,9 @@ test('device saves replace the device and update every folder share', async () =
   );
 
   const saved = fixture.savedConfig();
-  assert.equal(
-    saved.devices.filter((device) => device.deviceID === 'PEER').length,
-    1,
+  assert.deepEqual(
+    saved.devices.map((device) => device.deviceID).toSorted(),
+    fixture.state.config.devices.map((device) => device.deviceID).toSorted(),
   );
   assert.equal(
     saved.devices.find((device) => device.deviceID === 'PEER').name,
@@ -586,6 +587,59 @@ test('device saves replace the device and update every folder share', async () =
       .devices.some((device) => device.deviceID === 'PEER'),
     false,
   );
+});
+
+test('device saves leave shares alone that were not touched', async () => {
+  const fixture = createSaveFixture({ deviceCheck: { id: 'PEER' } });
+  const original = fixture.state.config.devices.find(
+    (device) => device.deviceID === 'PEER',
+  );
+  const shares = deviceShares(fixture.state.config.folders, 'PEER');
+  const current = cloneConfig(fixture.state.config);
+  current.folders.push({
+    id: 'shared-meanwhile',
+    devices: [{ deviceID: 'LOCAL' }, { deviceID: 'PEER' }],
+  });
+  current.devices.find((device) => device.deviceID === 'PEER').paused = true;
+  let saved;
+  fixture.session.changeConfig = async (edit) => {
+    saved = cloneConfig(current);
+    edit(saved);
+  };
+
+  await saveDevice(
+    fixture,
+    { ...original, compression: 'never' },
+    { isNew: false, original, shares },
+  );
+
+  assert.deepEqual(saved.folders, current.folders);
+  assert.equal(saved.devices.length, current.devices.length);
+  const device = saved.devices.find((item) => item.deviceID === 'PEER');
+  assert.equal(device.compression, 'never');
+  assert.equal(device.paused, true);
+});
+
+test('folder saves keep what changed elsewhere in the same folder', async () => {
+  const fixture = createSaveFixture();
+  const original = fixture.state.config.folders[0];
+  const current = cloneConfig(fixture.state.config);
+  current.folders[0].paused = true;
+  let saved;
+  fixture.session.changeConfig = async (edit) => {
+    saved = cloneConfig(current);
+    edit(saved);
+  };
+
+  await saveFolder(
+    fixture,
+    { ...folderDraft(), ...original, label: 'New name' },
+    { isNew: false, original },
+  );
+
+  assert.equal(saved.folders.length, current.folders.length);
+  assert.equal(saved.folders[0].label, 'New name');
+  assert.equal(saved.folders[0].paused, true);
 });
 
 test('enabling device trust restrictions disables incompatible options', () => {

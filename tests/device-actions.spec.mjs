@@ -1,4 +1,4 @@
-import { test, expect } from './playwright-fixtures.mjs';
+import { keepConfig, test, expect } from './playwright-fixtures.mjs';
 
 test('device actions open identification and settings dialogs', async ({
   page,
@@ -72,18 +72,13 @@ test('pausing the local device pauses every folder', async ({
   syncthing,
 }) => {
   syncthing.configure();
-  let saved;
-  await page.route('**/rest/config', async (route) => {
-    if (route.request().method() !== 'PUT') return route.fallback();
-    saved = route.request().postDataJSON();
-    await route.fulfill({ status: 200, body: '' });
-  });
+  const config = await keepConfig(page);
   await page.goto('/');
 
   const local = page.locator('.dashboard-devices > .panel');
   await local.getByRole('button', { name: 'Pause', exact: true }).click();
   await expect
-    .poll(() => saved?.folders.every((folder) => folder.paused))
+    .poll(() => config.current().folders.every((folder) => folder.paused))
     .toBe(true);
   await expect(
     local.getByRole('button', { name: 'Resume', exact: true }),

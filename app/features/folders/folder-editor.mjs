@@ -1,3 +1,7 @@
+import {
+  applyEdits,
+  applyEntryEdits,
+} from '../../core/config/configChanges.mjs';
 import { cloneConfig, setValue } from '../../core/config/configValues.mjs';
 
 export const newFolderSavePhases = Object.freeze({
@@ -433,6 +437,7 @@ export function normalizeFolderEditor(draft) {
 export async function saveFolderEditor({
   session,
   state,
+  original,
   draft,
   isNew,
   defaults = false,
@@ -441,7 +446,11 @@ export async function saveFolderEditor({
   const value = normalizeFolderEditor(draft);
   if (defaults) {
     return session.changeConfig((config) => {
-      config.defaults.folder = value;
+      config.defaults.folder = applyEdits(
+        config.defaults.folder,
+        original,
+        value,
+      );
       config.defaults.ignores.lines = ignores;
     });
   }
@@ -453,7 +462,8 @@ export async function saveFolderEditor({
   if (!value.devices.some((item) => item.deviceID === state.system.myID)) {
     value.devices.push({ deviceID: state.system.myID });
   }
-  if (!value.versioning?.type) value.versioning = { type: '' };
+  if (!value.versioning?.type)
+    value.versioning = { ...original?.versioning, type: '' };
   if (
     value.versioning.type === 'external' &&
     !value.versioning.params?.command?.trim()
@@ -475,9 +485,12 @@ export async function saveFolderEditor({
     throw new Error('Encryption Password is required for an untrusted device.');
   }
   return session.changeConfig((config) => {
-    config.folders = [
-      ...config.folders.filter((item) => item.id !== value.id),
+    if (isNew && config.folders.some((item) => item.id === value.id))
+      throw new Error('The folder ID must be unique.');
+    config.folders = applyEntryEdits(
+      config.folders,
+      isNew ? undefined : original,
       value,
-    ];
+    );
   });
 }

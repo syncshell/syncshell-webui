@@ -12,6 +12,7 @@ import { ShareDeviceIdentity } from './ShareDeviceIdentity.jsx';
 import {
   deviceEditorFieldState,
   deviceEditorFields,
+  deviceShares,
   reduceDeviceDraft,
   saveDeviceEditor,
 } from './device-editor.mjs';
@@ -35,19 +36,12 @@ export function DeviceEditor({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const form = useRef();
-  const [shares, setShares] = useState(() =>
-    Object.fromEntries(
-      state.config.folders.map((folder) => {
-        const member = folder.devices.find(
-          (device) => device.deviceID === draft.deviceID,
-        );
-        return [
-          folder.id,
-          { selected: !!member, password: member?.encryptionPassword || '' },
-        ];
-      }),
-    ),
-  );
+  // Only what was touched here, so shares added elsewhere stay.
+  const [editedShares, setEditedShares] = useState({});
+  const shares = {
+    ...deviceShares(state.config.folders, draft.deviceID),
+    ...editedShares,
+  };
   const tabs = ['General', 'Sharing', 'Advanced'].filter(
     (name) => !defaults || name !== 'Sharing',
   );
@@ -76,16 +70,16 @@ export function DeviceEditor({
   }
 
   function updateShare(id, property, value) {
-    setShares((previous) => ({
+    setEditedShares((previous) => ({
       ...previous,
-      [id]: { ...previous[id], [property]: value },
+      [id]: { ...shares[id], ...previous[id], [property]: value },
     }));
   }
 
   function selectAllFolders(selected) {
-    setShares((previous) =>
+    setEditedShares(
       Object.fromEntries(
-        Object.entries(previous).map(([id, share]) => [
+        Object.entries(shares).map(([id, share]) => [
           id,
           { ...share, selected },
         ]),
@@ -102,6 +96,7 @@ export function DeviceEditor({
         session,
         api,
         state,
+        original: action.device,
         draft,
         isNew,
         shares,

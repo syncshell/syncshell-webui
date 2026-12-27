@@ -35,6 +35,13 @@ export function FolderEditor({
   const defaults = !!action.defaults;
   const isNew = action.type === 'add-folder';
   const [draft, setDraft] = useState(() => cloneConfig(action.folder));
+  // A shared offer opens with its device already added, so that is an edit.
+  const [original] = useState(
+    () =>
+      (!defaults &&
+        state.config.folders.find((folder) => folder.id === draft.id)) ||
+      action.folder,
+  );
   const [tab, setTab] = useState(
     action.tab === 'sharing'
       ? 'Sharing'
@@ -250,6 +257,7 @@ export function FolderEditor({
       session,
       api,
       state,
+      original,
       draft,
       isNew,
       ...options,

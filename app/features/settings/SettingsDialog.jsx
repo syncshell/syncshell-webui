@@ -69,7 +69,7 @@ export function SettingsDialog({
             state.version,
             !!options.upgrade,
           );
-      await session.saveConfig(config);
+      await session.saveConfig(initial, config);
       onClose();
       if (initial.gui.theme !== config.gui.theme) location.reload();
     } catch (error) {

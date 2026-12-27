@@ -14,6 +14,7 @@ import { completionTotal } from '../app/core/session/connectionState.mjs';
 async function createSessionFixture(testContext) {
   const calls = [];
   const failures = new Map();
+  const interruptions = new Map();
   let eventHandlers;
   let latestState;
   let ready;
@@ -47,10 +48,18 @@ async function createSessionFixture(testContext) {
     if (error) throw error;
   }
   const api = {
+    async request(method, path, { body, query } = {}) {
+      calls.push({ method, path, body, query });
+      failIfRequested(method, path);
+    },
     async get(path, { query } = {}) {
       calls.push({ method: 'GET', path, query });
       failIfRequested('GET', path);
-      return responses[path];
+      const answer = responses[path];
+      const interrupt = interruptions.get(path);
+      interruptions.delete(path);
+      await interrupt?.();
+      return answer;
     },
     async post(path, { body, query } = {}) {
       calls.push({ method: 'POST', path, body, query });
@@ -107,6 +116,12 @@ async function createSessionFixture(testContext) {
     return latestState;
   }
 
+  function writes() {
+    return calls
+      .filter((call) => call.path.startsWith('config') && call.method !== 'GET')
+      .map(({ method, path, body }) => ({ method, path, body }));
+  }
+
   function callsFor(path, method) {
     return calls.filter(
       (call) => call.path === path && (!method || call.method === method),
@@ -117,11 +132,13 @@ async function createSessionFixture(testContext) {
     authExpirations: () => authExpirations,
     callsFor,
     emit,
+    beforeAnswer: (path, action) => interruptions.set(path, action),
     failures,
     goOffline,
     responses,
     session,
     state: () => latestState,
+    writes,
   };
 }
 
@@ -283,7 +300,7 @@ test('session hydrates, scans only the selected directory and cancels on disposa
     async post(path, { body, query } = {}) {
       calls.push({ path, body, query, method: 'POST' });
     },
-    async put(path, { body } = {}) {
+    async request(_method, path, { body } = {}) {
       data[path] = body;
     },
     async delete(path, { query } = {}) {
@@ -500,58 +517,104 @@ test('index events refresh revisions and folder activity', async (testContext) =
   assert.equal(fixture.callsFor('events/disk').length, changesBefore + 2);
 });
 
-test('configuration commands clone and update the active configuration', async (testContext) => {
+test('one click sends only what was clicked', async (testContext) => {
   const fixture = await createSessionFixture(testContext);
   fixture.responses['db/status'] = { state: 'idle' };
-  const sourceConfig = {
+  const config = {
     folders: [
-      {
-        id: 'photos',
-        paused: false,
-        devices: [{ deviceID: 'local' }],
-      },
-      {
-        id: 'archive',
-        paused: true,
-        devices: [{ deviceID: 'local' }],
-      },
+      { id: 'photos', paused: false, devices: [{ deviceID: 'local' }] },
+      { id: 'archive', paused: true, devices: [{ deviceID: 'local' }] },
     ],
     devices: [
       { deviceID: 'local', paused: false },
       { deviceID: 'peer', paused: false },
       { deviceID: 'offline-peer', paused: true },
     ],
-    options: { unackedNotificationIDs: ['keep', 'dismiss'] },
+    options: { maxSendKbps: 0, unackedNotificationIDs: ['keep', 'dismiss'] },
     gui: {},
   };
-  await fixture.emit('ConfigSaved', sourceConfig);
+  await fixture.emit('ConfigSaved', config);
+  // Another program changed this; the page has not heard of it yet.
+  const newer = structuredClone(config);
+  newer.options.maxSendKbps = 444;
+  newer.options.unackedNotificationIDs.push('new');
+  fixture.responses.config = newer;
+  const writes = async (action) => {
+    const before = fixture.writes().length;
+    await action();
+    return fixture.writes().slice(before);
+  };
 
-  await fixture.session.setPaused('folders', undefined, true);
-  let saved = fixture.callsFor('config', 'PUT').at(-1).body;
   assert.deepEqual(
-    saved.folders.map((folder) => folder.paused),
-    [true, true],
+    await writes(() => fixture.session.setPaused('folders', undefined, true)),
+    [
+      {
+        method: 'PATCH',
+        path: 'config/folders/photos',
+        body: { paused: true },
+      },
+    ],
   );
-  assert.equal(sourceConfig.folders[0].paused, false);
-
-  await fixture.session.setPaused('devices', undefined, true);
-  saved = fixture.callsFor('config', 'PUT').at(-1).body;
   assert.deepEqual(
-    saved.devices.map((device) => device.paused),
-    [false, true, true],
+    await writes(() => fixture.session.setPaused('devices', undefined, true)),
+    [
+      {
+        method: 'PATCH',
+        path: 'config/devices/peer',
+        body: { paused: true },
+      },
+    ],
+  );
+  assert.deepEqual(
+    await writes(() => fixture.session.dismissNotification('dismiss')),
+    [
+      {
+        method: 'PATCH',
+        path: 'config/options',
+        body: { unackedNotificationIDs: ['keep', 'new'] },
+      },
+    ],
+  );
+  assert.deepEqual(
+    await writes(() => fixture.session.setPaused('folders', 'archive', true)),
+    [],
+  );
+  assert.equal(fixture.state().config, newer);
+});
+
+test('a configuration event wins over an answer that was asked for earlier', async (testContext) => {
+  const fixture = await createSessionFixture(testContext);
+  const newer = {
+    folders: [],
+    devices: [{ deviceID: 'local', name: 'New name' }],
+    options: {},
+    gui: {},
+  };
+  fixture.responses.config = {
+    ...newer,
+    devices: [{ deviceID: 'local', name: 'Old name' }],
+  };
+  fixture.beforeAnswer('config/insync', () =>
+    fixture.emit('ConfigSaved', newer),
   );
 
-  await fixture.session.setPaused('devices', 'peer', false);
-  saved = fixture.callsFor('config', 'PUT').at(-1).body;
-  assert.equal(
-    saved.devices.find((device) => device.deviceID === 'peer').paused,
-    false,
-  );
+  await fixture.session.changeConfig((config) => {
+    config.options.maxSendKbps = 1;
+  });
 
-  await fixture.session.dismissNotification('dismiss');
-  saved = fixture.callsFor('config', 'PUT').at(-1).body;
-  assert.deepEqual(saved.options.unackedNotificationIDs, ['keep']);
-  assert.equal(fixture.state().config, saved);
+  assert.equal(fixture.state().config.devices[0].name, 'New name');
+});
+
+test('a save that cannot be read back is still a success', async (testContext) => {
+  const fixture = await createSessionFixture(testContext);
+  const unreachable = new Error('Failed to fetch');
+  fixture.failures.set('GET config/insync', unreachable);
+
+  await fixture.session.changeConfig((config) => {
+    config.gui.address = '127.0.0.1:9999';
+  });
+
+  assert.equal(fixture.state().error, unreachable);
 });
 
 test('service commands clear errors and dismiss pending devices', async (testContext) => {
@@ -595,14 +658,11 @@ test('failed commands reject, leave state unchanged, and expire authentication',
   const saveError = Object.assign(new Error('authentication expired'), {
     status: 403,
   });
-  fixture.failures.set('PUT config', saveError);
+  fixture.failures.set('PATCH config/options', saveError);
 
   await assert.rejects(
-    fixture.session.saveConfig({
-      folders: [{ id: 'unwanted' }],
-      devices: [],
-      options: {},
-      gui: {},
+    fixture.session.changeConfig((config) => {
+      config.options.maxSendKbps = 1;
     }),
     (error) => error === saveError,
   );
