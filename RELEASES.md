@@ -52,7 +52,7 @@ Publication does not authorize deployment or unrelated plugin releases.
 ## Automation
 
 - Web UI: `.github/workflows/release.yml` in `syncshell/syncshell-webui`.
-- Plugin: `.github/workflows/update-webui.yml` in `omarchy-QOL/syncshell`.
+- Plugin: `.github/workflows/update-webui.yml` in `syncshell/syncshell`.
 - Plugin import target: `dev`.
 - Publishing and import credentials: `SYNCSHELL_APP_ID` and
   `SYNCSHELL_APP_PRIVATE_KEY` in the respective repositories. Never expose the
