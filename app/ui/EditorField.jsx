@@ -66,9 +66,7 @@ export function EditorField({
             label={field.label}
             value={inputValue(draft, field)}
             min={0}
-            required={
-              !defaults && ['id', 'path', 'deviceID'].includes(field.path)
-            }
+            required
             describedBy={describedBy}
             disabled={field.disabled}
             labelSuffix={labelSuffix}
@@ -83,7 +81,7 @@ export function EditorField({
           <TextFormControl
             id={id}
             label={field.label}
-            type={field.type === 'list' ? 'text' : field.type}
+            type={field.type}
             value={inputValue(draft, field)}
             required={
               !defaults && ['id', 'path', 'deviceID'].includes(field.path)

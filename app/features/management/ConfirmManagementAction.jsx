@@ -55,24 +55,24 @@ export function ConfirmManagementAction({
           >
             {t(definition.button)}
           </button>
-          <button class="btn btn-default" disabled={busy} onClick={onClose}>
+          <button
+            class="btn btn-default"
+            data-initial-focus
+            disabled={busy}
+            onClick={onClose}
+          >
             {t('Cancel')}
           </button>
         </>
       }
     >
-      <p>
-        {t(definition.description)
-          .replace('{%label%}', name)
-          .replace('{%name%}', name)}
-      </p>
+      <p>{t(definition.description, { label: name, name })}</p>
       {definition.detail && <p>{t(definition.detail)}</p>}
       {introducer && (
         <p>
-          {t('{%reintroducer%} might reintroduce this device.').replace(
-            '{%reintroducer%}',
-            introducer.name || introducer.deviceID,
-          )}
+          {t('{%reintroducer%} might reintroduce this device.', {
+            reintroducer: introducer.name || introducer.deviceID,
+          })}
         </p>
       )}
       {error && (

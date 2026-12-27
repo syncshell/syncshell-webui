@@ -341,9 +341,7 @@ export function FolderEditor({
                   overlap.type === 'subdirectory'
                     ? 'Warning, this path is a subdirectory of an existing folder "{%otherFolder%}".'
                     : 'Warning, this path is a parent directory of an existing folder "{%otherFolder%}".',
-                ).replace(
-                  '{%otherFolder%}',
-                  overlap.folder.label || overlap.folder.id,
+                  { otherFolder: overlap.folder.label || overlap.folder.id },
                 )}
               </p>
             )}

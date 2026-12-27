@@ -22,9 +22,11 @@ export function Dialog({
     const node = dialog.current;
     returnFocus.current = document.activeElement;
     node.showModal();
-    const initialFocus = node.querySelector(
-      '[autofocus], button:not([disabled]), a[href]:not([aria-disabled="true"]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    );
+    const initialFocus =
+      node.querySelector('[data-initial-focus]') ||
+      node.querySelector(
+        'button:not([disabled]), a[href]:not([aria-disabled="true"]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
     (initialFocus || node).focus();
     return () => {
       if (node.open) node.close();

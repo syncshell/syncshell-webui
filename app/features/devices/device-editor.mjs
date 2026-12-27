@@ -2,7 +2,11 @@ import {
   applyEdits,
   applyEntryEdits,
 } from '../../core/config/configChanges.mjs';
-import { cloneConfig, setValue } from '../../core/config/configValues.mjs';
+import {
+  cloneConfig,
+  requireNumbers,
+  setValue,
+} from '../../core/config/configValues.mjs';
 
 const field = (action, path, label, type = 'text', options) => ({
   action,
@@ -135,6 +139,10 @@ export async function saveDeviceEditor({
   shares,
   defaults = false,
 }) {
+  requireNumbers(
+    draft,
+    deviceEditorFields('Advanced').map((item) => ({ ...item, min: 0 })),
+  );
   const value = cloneConfig(draft);
   if (defaults) {
     return session.changeConfig((config) => {

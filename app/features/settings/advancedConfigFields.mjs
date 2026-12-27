@@ -30,6 +30,7 @@ export function buildAdvancedConfigSections(config) {
         {
           path: path + '.' + key,
           label: key.replace(/([a-z])([A-Z])/g, '$1 $2'),
+          required: typeof value === 'number',
           type:
             key === 'lines'
               ? 'lines'

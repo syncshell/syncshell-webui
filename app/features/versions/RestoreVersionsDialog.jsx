@@ -237,7 +237,7 @@ export function RestoreVersionsDialog({ api, folder, onClose }) {
         <div class="alert alert-warning" role="alert">
           {t('Are you sure you want to restore {%count%} files?', {
             count,
-          }).replace('{%count%}', count)}
+          })}
         </div>
       )}
     </Dialog>

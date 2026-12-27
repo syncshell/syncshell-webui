@@ -65,7 +65,7 @@ function FormControl({ describedBy, draft, field, onChange }) {
         <TextFormControl
           id={id}
           label={field.label}
-          type={field.type === 'list' ? 'text' : field.type}
+          type={field.type}
           required={field.required}
           describedBy={describedBy}
           value={inputValue(draft, field)}

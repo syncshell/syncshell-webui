@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { cloneConfig, setValue } from '../../core/config/configValues.mjs';
+import {
+  cloneConfig,
+  requireNumbers,
+  setValue,
+} from '../../core/config/configValues.mjs';
 import { settingsTabs, settingsFields, upgradeMode } from './settings.mjs';
 import { buildAdvancedConfigSections } from './advancedConfigFields.mjs';
 import { loadSettingsOptions } from './loadSettingsOptions.mjs';
@@ -28,6 +32,10 @@ export function SettingsDialog({
   const { t } = useLocale();
   const form = useRef();
   const [initial] = useState(() => cloneConfig(state.config));
+  // An emptied number would turn its field into a text field.
+  const [advancedSections] = useState(() =>
+    advanced ? buildAdvancedConfigSections(initial) : [],
+  );
   const [draft, setDraft] = useState(() => cloneConfig(initial));
   const [mode, setMode] = useState(upgradeMode(initial));
   const [tab, setTab] = useState('General');
@@ -60,6 +68,11 @@ export function SettingsDialog({
     setBusy(true);
     setError('');
     try {
+      if (advanced)
+        requireNumbers(
+          draft,
+          advancedSections.flatMap(({ fields }) => fields),
+        );
       const config = advanced
         ? cloneConfig(draft)
         : prepareSettingsForSave(
@@ -207,7 +220,7 @@ export function SettingsDialog({
                     'Incorrect configuration may damage your folder contents and render Syncthing inoperable.',
                   )}
                 </p>
-                {buildAdvancedConfigSections(draft).map((section) => (
+                {advancedSections.map((section) => (
                   <details key={section.path} class="panel panel-default">
                     <summary class="panel-heading">{t(section.label)}</summary>
                     <div class="panel-body">

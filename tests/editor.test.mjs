@@ -5,7 +5,7 @@ import {
   getValue,
   setValue,
 } from '../app/core/config/configValues.mjs';
-import { changedValue, inputValue } from '../app/ui/formValues.mjs';
+import { changedValue, inputValue, typedText } from '../app/ui/formValues.mjs';
 import { ignoreLines } from '../app/features/folders/folderIgnorePatterns.mjs';
 import {
   folderEditorFieldState,
@@ -226,7 +226,7 @@ test('form values convert according to their field type', () => {
   assert.equal(inputValue(draft, { path: 'missing', type: 'text' }), '');
 
   assert.equal(changedValue({ type: 'checkbox' }, { checked: true }), true);
-  assert.equal(changedValue({ type: 'number' }, { value: '' }), 0);
+  assert.equal(changedValue({ type: 'number' }, { value: '' }), '');
   assert.equal(changedValue({ type: 'number' }, { value: '12.5' }), 12.5);
   assert.ok(Number.isNaN(changedValue({ type: 'number' }, { value: 'bad' })));
   assert.deepEqual(
@@ -240,6 +240,30 @@ test('form values convert according to their field type', () => {
     changedValue({ type: 'text' }, { value: ' Photos ' }),
     ' Photos ',
   );
+});
+
+test('a field keeps what is typed while it means the current value', () => {
+  assert.equal(typedText('number', '1.0', 1), '1.0');
+  assert.equal(typedText('number', '1.0', 7), 7);
+  assert.equal(typedText('number', '', 0), 0);
+  assert.equal(typedText('list', 'tcp://a:1, ', 'tcp://a:1'), 'tcp://a:1, ');
+  assert.equal(typedText('list', 'tcp://a:1, ', 'dynamic'), 'dynamic');
+  assert.equal(typedText('text', 'Photos', 'Photos'), 'Photos');
+});
+
+test('saving refuses an emptied or negative number on any tab', async () => {
+  const fixture = createSaveFixture();
+  const empty = { ...folderDraft(), rescanIntervalS: '' };
+  await assert.rejects(saveFolder(fixture, empty), /Enter a number/);
+  await assert.rejects(
+    saveFolder(fixture, { ...folderDraft(), rescanIntervalS: -5 }),
+    /non-negative number/,
+  );
+  await assert.rejects(
+    saveDevice(fixture, { deviceID: 'NEW-PEER', maxSendKbps: '' }),
+    /Enter a number/,
+  );
+  assert.equal(fixture.savedConfig(), undefined);
 });
 
 test('ignore text keeps intentional empty and trailing lines', () => {

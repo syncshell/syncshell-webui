@@ -1,4 +1,17 @@
+import { useState } from 'preact/hooks';
 import { useLocale } from '../core/locale/LocaleContext.jsx';
+import { typedText } from './formValues.mjs';
+
+function useTypedText(type, value, onInput) {
+  const [typed, setTyped] = useState('');
+  return {
+    value: typedText(type, typed, value),
+    onInput(event) {
+      setTyped(event.currentTarget.value);
+      onInput(event);
+    },
+  };
+}
 
 export function CheckboxFormControl({
   id,
@@ -93,6 +106,7 @@ export function NumberFormControl({
   onInput,
 }) {
   const { t } = useLocale();
+  const typed = useTypedText('number', value, onInput);
   return (
     <>
       <label for={id}>{t(label)}</label>
@@ -104,10 +118,10 @@ export function NumberFormControl({
         step={step}
         min={min}
         required={required}
-        value={value}
+        value={typed.value}
         aria-describedby={describedBy}
         disabled={disabled}
-        onInput={onInput}
+        onInput={typed.onInput}
       />
     </>
   );
@@ -127,6 +141,7 @@ export function TextFormControl({
   onInput,
 }) {
   const { t } = useLocale();
+  const typed = useTypedText(type, value, onInput);
   return (
     <>
       <label for={id}>{t(label)}</label>
@@ -134,14 +149,14 @@ export function TextFormControl({
       <input
         id={id}
         class="form-control"
-        type={type}
+        type={type === 'list' ? 'text' : type}
         required={required}
-        value={value}
+        value={typed.value}
         aria-describedby={describedBy}
         disabled={disabled}
         list={list}
         readOnly={readOnly}
-        onInput={onInput}
+        onInput={typed.onInput}
       />
     </>
   );

@@ -2,7 +2,11 @@ import {
   applyEdits,
   applyEntryEdits,
 } from '../../core/config/configChanges.mjs';
-import { cloneConfig, setValue } from '../../core/config/configValues.mjs';
+import {
+  cloneConfig,
+  requireNumbers,
+  setValue,
+} from '../../core/config/configValues.mjs';
 
 export const newFolderSavePhases = Object.freeze({
   editing: 'editing',
@@ -443,6 +447,14 @@ export async function saveFolderEditor({
   defaults = false,
   ignores = [],
 }) {
+  requireNumbers(
+    draft,
+    ['File Versioning', 'Advanced']
+      .flatMap(folderEditorFields)
+      .map((item) => folderEditorFieldState(item, draft, { isNew, defaults }))
+      .filter((item) => !item.hidden)
+      .map((item) => ({ ...item, min: 0 })),
+  );
   const value = normalizeFolderEditor(draft);
   if (defaults) {
     return session.changeConfig((config) => {
