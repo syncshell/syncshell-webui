@@ -110,6 +110,13 @@ async function createSessionFixture(testContext) {
     return latestState;
   }
 
+  async function goOnline() {
+    eventHandlers.onOnline();
+    await settle();
+    await settle();
+    return latestState;
+  }
+
   async function goOffline(error) {
     eventHandlers.onOffline(error);
     await settle();
@@ -135,6 +142,7 @@ async function createSessionFixture(testContext) {
     beforeAnswer: (path, action) => interruptions.set(path, action),
     failures,
     goOffline,
+    goOnline,
     responses,
     session,
     state: () => latestState,
@@ -603,6 +611,21 @@ test('a configuration event wins over an answer that was asked for earlier', asy
   });
 
   assert.equal(fixture.state().config.devices[0].name, 'New name');
+});
+
+test('a change during loading is not replaced by what was read before it', async (testContext) => {
+  const fixture = await createSessionFixture(testContext);
+  await fixture.goOffline(new Error('connection lost'));
+  const config = { folders: [], devices: [], options: {}, gui: {} };
+  fixture.responses.config = { ...config, options: { maxSendKbps: 1 } };
+  fixture.beforeAnswer('system/error', () =>
+    fixture.emit('ConfigSaved', { ...config, options: { maxSendKbps: 2 } }),
+  );
+
+  const state = await fixture.goOnline();
+
+  assert.equal(state.online, true);
+  assert.equal(state.config.options.maxSendKbps, 2);
 });
 
 test('a save that cannot be read back is still a success', async (testContext) => {

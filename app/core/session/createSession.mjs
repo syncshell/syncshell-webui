@@ -185,8 +185,9 @@ export function createSession(
   }
 
   async function hydrateSession() {
+    const seenEvents = configEvents;
     const [
-      config,
+      loadedConfig,
       system,
       version,
       stats,
@@ -216,6 +217,7 @@ export function createSession(
       onAuthExpired?.();
       return;
     }
+    const config = unlessNewer(loadedConfig, seenEvents);
     const completion = Object.fromEntries(
       config.devices.map((device) => [
         device.deviceID,
