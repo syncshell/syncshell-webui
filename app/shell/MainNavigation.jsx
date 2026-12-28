@@ -1,6 +1,7 @@
 import syncshellMark from '../../assets/status-default.svg?url';
 import { Icon } from '../ui/Icon.jsx';
 import { useLocale } from '../core/locale/LocaleContext.jsx';
+import { locales } from '../core/locale/translate.mjs';
 import { MenuButton } from '../ui/MenuButton.jsx';
 import './MainNavigation.css';
 
@@ -43,7 +44,8 @@ export function MainNavigation({
   self,
   upgradeInfo,
 }) {
-  const { t } = useLocale();
+  const { t, locale, changeLocale } = useLocale();
+  const languageName = locales.find(({ id }) => id === locale)?.name || locale;
   function open(event, action, close) {
     event.preventDefault();
     if (event.currentTarget.getAttribute('aria-disabled') === 'true') return;
@@ -64,6 +66,38 @@ export function MainNavigation({
         </span>
         {authenticated && <p class="navbar-text hidden-xs">{name}</p>}
         <ul class="nav navbar-nav navbar-right">
+          <MenuButton
+            as="li"
+            className="action-menu"
+            triggerAs="a"
+            triggerHref="#language"
+            label={
+              <>
+                <Icon name="globe" /> {languageName} <span class="caret" />
+              </>
+            }
+          >
+            {({ close }) => (
+              <>
+                {locales.map(({ id, name }) => (
+                  <li key={id} class={id === locale ? 'active' : undefined}>
+                    <a
+                      href={'?lang=' + id}
+                      hreflang={id}
+                      lang={id}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        changeLocale(id);
+                        close();
+                      }}
+                    >
+                      {name}
+                    </a>
+                  </li>
+                ))}
+              </>
+            )}
+          </MenuButton>
           <MenuButton
             as="li"
             className="action-menu"
