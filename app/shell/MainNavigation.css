@@ -16,6 +16,7 @@
     flex: none;
     height: auto;
     margin: 0;
+    margin-inline-end: var(--space-3);
     padding: 0;
   }
 
@@ -23,6 +24,13 @@
     float: none;
     margin: 0;
     white-space: nowrap;
+  }
+
+  /* One baseline with the name in the logo. */
+  .navbar-top .navbar-text,
+  .navbar-top > .container > .navbar-right {
+    position: relative;
+    top: 3px;
   }
 
   .navbar-top .syncshell-device {
@@ -79,6 +87,10 @@
   }
 
   @media (max-width: 600px) {
+    .navbar-top .syncshell-brand {
+      margin-inline-end: 0;
+    }
+
     .navbar-top .syncshell-device {
       display: none;
     }

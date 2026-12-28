@@ -1,22 +1,17 @@
 @layer components {
+  /* The name ends on the lower edge of the mark, and starts where the second
+     frame of the mark does. */
   .syncshell-logo {
     --sync-accent: var(--color-accent);
 
     display: flex;
-    align-items: center;
-    gap: var(--space-3);
+    align-items: flex-end;
+    gap: 10px;
     color: var(--color-text-strong);
   }
 
-  .syncshell-logo span {
+  .syncshell-logo > span {
     display: flex;
-  }
-
-  /* The last line stands on the lower edge of the mark. */
-  .syncshell-name {
-    flex-direction: column;
-    justify-content: space-between;
-    height: 48px;
   }
 
   /* The size that the moving drawing is made for. */
@@ -30,20 +25,25 @@
     animation-timing-function: step-end;
   }
 
-  .syncshell-word svg {
-    width: 104px;
-    height: 27px;
+  .syncshell-name svg {
+    width: 133px;
     overflow: visible;
   }
 
   /* As the plugin writes it: small, bold and a little darker than the text. */
-  .syncshell-backend {
-    width: 104px;
-    height: 9px;
-    overflow: visible;
+  .syncshell-name text {
     fill: color-mix(in srgb, var(--color-text) 71%, black);
-    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
-    font-size: 8.4px;
-    font-weight: 700;
+    font:
+      700 22px Menlo,
+      Monaco,
+      Consolas,
+      'Courier New',
+      monospace;
+  }
+
+  @media (max-width: 480px) {
+    .syncshell-name svg {
+      width: 108px;
+    }
   }
 }
