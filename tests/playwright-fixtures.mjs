@@ -91,6 +91,9 @@ export async function keepConfig(page, edit = (value) => value) {
   return { current: () => config, writes };
 }
 
+export const showDevices = (page) =>
+  page.getByRole('tab', { name: 'Devices', exact: true }).click();
+
 async function installSyncthingRoutes(page, state, pending) {
   await page.route('**/rest/config', async (route) => {
     const config = await (await route.fetch()).json();

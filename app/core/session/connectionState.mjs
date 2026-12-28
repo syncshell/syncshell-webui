@@ -22,6 +22,20 @@ export function completionTotal(folders = {}) {
   };
 }
 
+// Idle devices greet each other all the time, with a few bytes.
+const IDLE_RATE = 20;
+
+/** Tells whether data moves between this device and any other. */
+export function dataMoves({ connections, connectionsTotal: total }) {
+  const connected = Object.values(connections).filter(
+    (connection) => connection.connected,
+  ).length;
+  return (
+    connected > 0 &&
+    Math.max(total.inbps || 0, total.outbps || 0) > IDLE_RATE * connected
+  );
+}
+
 export function connectionRates(current, previous, elapsed) {
   const rate = (value = {}, old) => ({
     ...value,

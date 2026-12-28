@@ -1,0 +1,32 @@
+// The logo in the colors of the theme. A light runs through it while data moves,
+// as in the desktop app. Both drawings have the same outline, so nothing jumps.
+import scanner from '../../assets/logo/scanner.svg?raw';
+import still from '../../assets/logo/still.svg?raw';
+import word from '../../assets/logo/word.svg?raw';
+import './Logo.css';
+
+const pictures = {
+  moving: { __html: scanner },
+  still: { __html: still },
+  word: { __html: word },
+};
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+export function Logo({ moving }) {
+  const state = moving && !calm.matches ? 'moving' : 'still';
+  return (
+    <span class="syncshell-logo" role="img" aria-label="Syncshell">
+      <span
+        class="syncshell-mark"
+        data-state={state}
+        aria-hidden="true"
+        dangerouslySetInnerHTML={pictures[state]}
+      />
+      <span
+        class="syncshell-word"
+        aria-hidden="true"
+        dangerouslySetInnerHTML={pictures.word}
+      />
+    </span>
+  );
+}

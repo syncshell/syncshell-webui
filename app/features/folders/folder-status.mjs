@@ -187,6 +187,13 @@ export function localStateTotal(models) {
   return total;
 }
 
+/** Zero until each folder that is not paused is known: a part looks like all. */
+export function localTotal(folders, models) {
+  const running = folders.filter((folder) => !folder.paused);
+  if (!running.every((folder) => models[folder.id])) return 0;
+  return localStateTotal(running.map((folder) => models[folder.id])).bytes;
+}
+
 export const folderTypes = {
   sendreceive: 'Send & Receive',
   sendonly: 'Send Only',

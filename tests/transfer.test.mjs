@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { dataMoves } from '../app/core/session/connectionState.mjs';
 import { transferProgress } from '../app/core/session/transferState.mjs';
 
 test('transfer percentages guard missing totals and keep active work visible', () => {
@@ -34,4 +35,18 @@ test('transfer percentages guard missing totals and keep active work visible', (
   );
   assert.equal(progress.active.pulled, 50);
   assert.equal(progress.active.pulling, 1);
+});
+
+test('greetings between idle devices are no moving data', () => {
+  const state = (inbps, outbps, devices = 1) => ({
+    connections: Object.fromEntries(
+      Array.from({ length: devices }, (_, id) => [id, { connected: true }]),
+    ),
+    connectionsTotal: { inbps, outbps },
+  });
+  assert.equal(dataMoves(state(5.3, 2.7)), false);
+  assert.equal(dataMoves(state(200, 0)), true);
+  assert.equal(dataMoves(state(0, 200)), true);
+  assert.equal(dataMoves(state(35, 0, 2)), false);
+  assert.equal(dataMoves({ connections: {}, connectionsTotal: {} }), false);
 });

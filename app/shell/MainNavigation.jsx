@@ -1,7 +1,8 @@
-import syncshellMark from '../../assets/status-default.svg?url';
+import { shortBytes, shortDuration } from '../../client/format.mjs';
 import { Icon } from '../ui/Icon.jsx';
 import { useLocale } from '../core/locale/LocaleContext.jsx';
 import { MenuButton } from '../ui/MenuButton.jsx';
+import { Logo } from './Logo.jsx';
 import './MainNavigation.css';
 
 const helpLinks = [
@@ -38,10 +39,13 @@ export function MainNavigation({
   authenticated,
   config,
   loaded,
+  moving,
   name,
   onAction,
   self,
+  total,
   upgradeInfo,
+  uptime,
 }) {
   const { t } = useLocale();
   function open(event, action, close) {
@@ -55,14 +59,30 @@ export function MainNavigation({
     <nav class="navbar navbar-top navbar-default" aria-label="Main">
       <div class="container">
         <span class="navbar-brand syncshell-brand">
-          <span
-            class="syncshell-mark"
-            aria-hidden="true"
-            style={{ '--syncshell-mark': `url("${syncshellMark}")` }}
-          />
-          <span class="text-success">Syncshell</span>
+          <Logo moving={moving} />
         </span>
-        {authenticated && <p class="navbar-text hidden-xs">{name}</p>}
+        <span class="navbar-text syncshell-backend">(BACKEND: SYNCTHING)</span>
+        {authenticated && (
+          <p class="navbar-text syncshell-device">
+            <span class="text-muted">@</span>
+            <Icon name="house" class="text-success" />
+            <strong title={name}>{name}</strong>
+            {total > 0 && (
+              <span
+                class="syncshell-total"
+                title={t('Files of all folders on this device')}
+              >
+                ({shortBytes(total)})
+              </span>
+            )}
+          </p>
+        )}
+        {uptime > 0 && (
+          <p class="navbar-text syncshell-uptime">
+            <span class="text-muted">{t('Uptime')}:</span>{' '}
+            {shortDuration(uptime)}
+          </p>
+        )}
         <ul class="nav navbar-nav navbar-right">
           <MenuButton
             as="li"

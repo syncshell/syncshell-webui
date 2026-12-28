@@ -1,4 +1,9 @@
-import { keepConfig, test, expect } from './playwright-fixtures.mjs';
+import {
+  keepConfig,
+  showDevices,
+  test,
+  expect,
+} from './playwright-fixtures.mjs';
 
 test('device actions open identification and settings dialogs', async ({
   page,
@@ -6,6 +11,7 @@ test('device actions open identification and settings dialogs', async ({
 }) => {
   syncthing.configure();
   await page.goto('/');
+  await showDevices(page);
 
   const local = page.locator('.dashboard-devices > .panel');
   await expect(
@@ -35,12 +41,13 @@ test('folder menus open editors and dismiss outside', async ({
 }) => {
   syncthing.configure();
   await page.goto('/');
+  await showDevices(page);
 
   const local = page.locator('.dashboard-devices > .panel');
   const localFolders = local.getByRole('button', { name: /Folders/ });
   await localFolders.click();
   await expect(localFolders).toHaveAttribute('aria-expanded', 'true');
-  await page.locator('.dashboard-heading h3').click();
+  await page.locator('.dashboard-devices > h3').click();
   await expect(localFolders).toHaveAttribute('aria-expanded', 'false');
   await localFolders.click();
   await local.getByRole('link', { name: 'Folder under test' }).click();
@@ -50,21 +57,22 @@ test('folder menus open editors and dismiss outside', async ({
   ).toHaveAttribute('aria-selected', 'true');
   await editor.getByRole('button', { name: 'Cancel', exact: true }).click();
 
+  const remote = page.locator('.dashboard-remotes .panel').first();
+  await remote.locator('.panel-heading').click();
+  const remoteFolders = remote.getByRole('button', { name: /Folders/ });
+  await remoteFolders.click();
+  await page.locator('.dashboard-devices > h3').click();
+  await expect(remoteFolders).toHaveAttribute('aria-expanded', 'false');
+
+  await page.getByRole('tab', { name: 'Files and Folders' }).click();
   const folderHeading = page
     .locator('.dashboard-folders .panel-heading')
     .first();
   await folderHeading.click();
   const shared = page.getByRole('button', { name: /Shared/ }).first();
   await shared.click();
-  await page.locator('.dashboard-heading h3').click();
-  await expect(shared).toHaveAttribute('aria-expanded', 'false');
-
-  const remote = page.locator('.dashboard-remotes .panel').first();
-  await remote.locator('.panel-heading').click();
-  const remoteFolders = remote.getByRole('button', { name: /Folders/ });
-  await remoteFolders.click();
   await page.locator('.dashboard-folders > h3').click();
-  await expect(remoteFolders).toHaveAttribute('aria-expanded', 'false');
+  await expect(shared).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('pausing the local device pauses every folder', async ({
@@ -74,6 +82,7 @@ test('pausing the local device pauses every folder', async ({
   syncthing.configure();
   const config = await keepConfig(page);
   await page.goto('/');
+  await showDevices(page);
 
   const local = page.locator('.dashboard-devices > .panel');
   await local.getByRole('button', { name: 'Pause', exact: true }).click();
@@ -113,15 +122,12 @@ test('recent changes keep long paths usable across dialog sizes', async ({
   );
   await page.goto('/');
 
-  const heading = page.locator('.dashboard-heading');
-  await expect(
-    heading.getByRole('heading', { name: 'Devices', exact: true }),
-  ).toBeVisible();
   await expect(
     page
-      .locator('.dashboard-remotes .action-row')
+      .locator('#dashboard-devices')
       .getByRole('button', { name: 'Recent Changes' }),
   ).toHaveCount(0);
+  const heading = page.locator('.dashboard-files .dashboard-heading');
   await heading.getByRole('button', { name: 'Recent Changes' }).click();
 
   const dialog = page.getByRole('dialog', {
@@ -161,10 +167,10 @@ test('modern follows the browser color scheme across reloads', async ({
     'background-color',
     'rgb(39, 39, 39)',
   );
-  const overviewTab = page.getByRole('tab', { name: 'Overview' });
-  await overviewTab.focus();
-  await expect(overviewTab).toHaveCSS('outline-style', 'solid');
-  await expect(overviewTab).toHaveCSS('outline-color', 'rgb(63, 169, 240)');
+  const firstTab = page.getByRole('tab', { name: 'Files and Folders' });
+  await firstTab.focus();
+  await expect(firstTab).toHaveCSS('outline-style', 'solid');
+  await expect(firstTab).toHaveCSS('outline-color', 'rgb(63, 169, 240)');
 
   const addFolderButton = page.getByRole('button', { name: /Add Folder/ });
   await addFolderButton.focus();
@@ -244,6 +250,7 @@ test('remote needed details page through paths with device metadata', async ({
   const expectedDevice = config.devices.find(
     (device) => device.deviceID !== status.myID,
   ).deviceID;
+  await showDevices(page);
   await page.locator('.dashboard-remotes .panel-heading').first().click();
   await page.locator('.dashboard-remotes a[href="#remote-needed"]').click();
   const dialog = page.getByRole('dialog');

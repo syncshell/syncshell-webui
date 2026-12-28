@@ -2,6 +2,7 @@ import { desktopActions } from '../client/desktop.mjs';
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { createSyncthingApi } from './core/http/syncthingApi.mjs';
 import { runReportedSessionAction } from './core/session/createSession.mjs';
+import { dataMoves } from './core/session/connectionState.mjs';
 import { useSyncthingSession } from './core/session/useSyncthingSession.mjs';
 import { loadEnglishCatalog, translator } from './core/locale/translate.mjs';
 import { groupAndSortItems } from '../client/grouping.mjs';
@@ -12,7 +13,9 @@ import { prepareFolderEditorAction } from './features/folders/folder-editor.mjs'
 import { prepareDeviceEditorAction } from './features/devices/device-editor.mjs';
 import { notices } from './features/notifications/notices.mjs';
 import { FolderCard } from './features/folders/FolderCard.jsx';
+import { localTotal } from './features/folders/folder-status.mjs';
 import { DeviceCard } from './features/devices/DeviceCard.jsx';
+import { FileTree } from './features/files/FileTree.jsx';
 import { Login } from './features/authentication/Login.jsx';
 import { Notifications } from './features/notifications/Notifications.jsx';
 import { DialogHost } from './shell/DialogHost.jsx';
@@ -31,7 +34,7 @@ export function App() {
     onAuthExpired: () => location.reload(),
   });
   const [locale, setLocale] = useState({ t: translator({}) });
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('files');
   const [action, setAction] = useState(null);
   const [usesMetricRates, setUsesMetricRates] = useState(false);
   const self = state.config.devices.find(
@@ -101,10 +104,13 @@ export function App() {
         authenticated={authenticated}
         config={state.config}
         loaded={state.loaded}
+        moving={state.online && dataMoves(state)}
         name={name}
         onAction={openAction}
         self={self}
+        total={localTotal(state.config.folders, state.model)}
         upgradeInfo={state.upgradeInfo}
+        uptime={state.online ? state.system.uptime : 0}
       />
       <main class="container content">
         {!authenticated ? (
@@ -133,11 +139,17 @@ export function App() {
               <DashboardTabs activeTab={activeTab} onSelect={setActiveTab} />
               <div class="tab-content">
                 <div
-                  id="dashboard-overview"
-                  class={`tab-pane dashboard-primary ${activeTab === 'overview' ? 'active' : ''}`}
+                  id="dashboard-files"
+                  class={`tab-pane dashboard-primary ${activeTab === 'files' ? 'active' : ''}`}
                   role="tabpanel"
-                  aria-labelledby="overview-tab"
+                  aria-labelledby="files-tab"
                 >
+                  <FileTree
+                    api={api}
+                    state={state}
+                    active={activeTab === 'files'}
+                    onAction={openAction}
+                  />
                   <section
                     class="dashboard-folders"
                     aria-labelledby="folder-list"
@@ -229,16 +241,15 @@ export function App() {
                       </button>
                     </div>
                   </section>
+                </div>
+                <div
+                  id="dashboard-devices"
+                  class={`tab-pane ${activeTab === 'devices' ? 'active' : ''}`}
+                  role="tabpanel"
+                  aria-labelledby="devices-tab"
+                >
                   <section class="dashboard-devices" aria-label={t('Devices')}>
-                    <div class="dashboard-heading">
-                      <h3>{t('Devices')}</h3>
-                      <button
-                        class="btn btn-sm btn-default"
-                        onClick={() => openAction({ type: 'changes' })}
-                      >
-                        <Icon name="clock" /> {t('Recent Changes')}
-                      </button>
-                    </div>
+                    <h3>{t('Devices')}</h3>
                     {self && (
                       <DeviceCard
                         device={self}
@@ -321,6 +332,18 @@ export function App() {
                   </section>
                 </div>
                 <section
+                  id="dashboard-notifications"
+                  class={`tab-pane notifications ${activeTab === 'notifications' ? 'active' : ''}`}
+                  role="tabpanel"
+                  aria-labelledby="notifications-tab"
+                >
+                  <Notifications
+                    cards={cards}
+                    session={session}
+                    onAction={openAction}
+                  />
+                </section>
+                <section
                   id="dashboard-conflicts"
                   class={`tab-pane ${activeTab === 'conflicts' ? 'active' : ''}`}
                   role="tabpanel"
@@ -333,18 +356,6 @@ export function App() {
                     folders={state.config.folders}
                     ready={state.ready}
                     active={activeTab === 'conflicts'}
-                  />
-                </section>
-                <section
-                  id="dashboard-notifications"
-                  class={`tab-pane notifications ${activeTab === 'notifications' ? 'active' : ''}`}
-                  role="tabpanel"
-                  aria-labelledby="notifications-tab"
-                >
-                  <Notifications
-                    cards={cards}
-                    session={session}
-                    onAction={openAction}
                   />
                 </section>
               </div>

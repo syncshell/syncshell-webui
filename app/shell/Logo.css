@@ -1,0 +1,31 @@
+@layer components {
+  .syncshell-logo {
+    --sync-accent: var(--color-accent);
+
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-text-strong);
+  }
+
+  .syncshell-logo > span {
+    display: flex;
+  }
+
+  /* The size that the moving drawing is made for. */
+  .syncshell-mark svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  /* Ten pictures a second, not sixty. */
+  .syncshell-mark .sync-scanner-medium > * {
+    animation-timing-function: step-end;
+  }
+
+  .syncshell-word svg {
+    width: 104px;
+    height: 27px;
+    overflow: visible;
+  }
+}

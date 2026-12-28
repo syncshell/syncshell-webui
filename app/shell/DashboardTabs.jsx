@@ -3,9 +3,10 @@ import { useLocale } from '../core/locale/LocaleContext.jsx';
 import { Tabs } from '../ui/Tabs.jsx';
 
 const dashboardTabs = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'conflicts', label: 'Resolve sync conflicts' },
+  { id: 'files', label: 'Files and Folders' },
+  { id: 'devices', label: 'Devices' },
   { id: 'notifications', label: 'Notifications' },
+  { id: 'conflicts', label: 'Resolve sync conflicts' },
 ];
 
 export function DashboardTabs({ activeTab, onSelect }) {

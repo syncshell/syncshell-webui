@@ -21,6 +21,7 @@ export function createSession(
     publish,
     onAuthExpired,
     refreshMs = 10000,
+    connectionsMs = 3000,
     retryMs = 1000,
     createEventStream = defaultEventStream,
   } = {},
@@ -28,6 +29,8 @@ export function createSession(
   let state = createInitialState();
   let controller;
   let refreshInterval;
+  let connectionsInterval;
+  let readingConnections = false;
   let hydrating;
   let previousConnectionTime = 0;
   let configEvents = 0;
@@ -63,7 +66,8 @@ export function createSession(
   }
 
   function rates(connections) {
-    const now = Date.now();
+    // Syncthing says when it counted; an answer can be late.
+    const now = Date.parse(connections.total?.at) || Date.now();
     const result = connectionRates(
       connections,
       state,
@@ -104,17 +108,28 @@ export function createSession(
     if (changes) update({ ...state, globalChanges: changes.slice().reverse() });
   }
 
+  // There is no event for the transfer rates.
+  async function refreshConnections() {
+    if (readingConnections) return;
+    readingConnections = true;
+    try {
+      const connections = await read('system/connections');
+      update({ ...state, ...rates(connections) });
+    } finally {
+      readingConnections = false;
+    }
+  }
+
   async function refreshSessionOverview() {
-    const [system, connections, errors, discovery] = await Promise.all([
+    const [system, errors, discovery] = await Promise.all([
       read('system/status'),
-      read('system/connections'),
       read('system/error'),
       read('system/discovery'),
+      refreshConnections(),
     ]);
     update({
       ...state,
       system,
-      ...rates(connections),
       discoveryCache: cleanDiscovery(discovery),
       errors: errors?.errors || [],
     });
@@ -306,6 +321,9 @@ export function createSession(
       () => refreshSessionOverview().catch(fail),
       refreshMs,
     );
+    connectionsInterval = setInterval(() => {
+      if (state.online) refreshConnections().catch(fail);
+    }, connectionsMs);
   }
 
   const events = createEventStream(api, {
@@ -332,6 +350,7 @@ export function createSession(
   async function stop() {
     controller?.abort();
     clearInterval(refreshInterval);
+    clearInterval(connectionsInterval);
     await events.stop();
   }
 

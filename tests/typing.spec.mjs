@@ -1,4 +1,9 @@
-import { keepConfig, test, expect } from './playwright-fixtures.mjs';
+import {
+  keepConfig,
+  showDevices,
+  test,
+  expect,
+} from './playwright-fixtures.mjs';
 
 async function type(field, text) {
   await field.click();
@@ -64,6 +69,7 @@ test('a second address can be typed after a comma', async ({
   syncthing.configure();
   const config = await keepConfig(page);
   await page.goto('/');
+  await showDevices(page);
   const dialog = await openEditor(page, '.dashboard-remotes', 'Edit Device');
   const addresses = dialog.getByLabel('Addresses', { exact: true });
   await type(addresses, 'tcp://10.0.0.1:22000, tcp://10.0.0.2:22000');

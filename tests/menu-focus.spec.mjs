@@ -1,4 +1,4 @@
-import { test, expect } from './playwright-fixtures.mjs';
+import { showDevices, test, expect } from './playwright-fixtures.mjs';
 
 test('Escape closes a folder menu and returns focus to its trigger', async ({
   page,
@@ -6,6 +6,7 @@ test('Escape closes a folder menu and returns focus to its trigger', async ({
 }) => {
   syncthing.configure();
   await page.goto('/');
+  await showDevices(page);
 
   const localDevice = page.locator('.dashboard-devices > .panel');
   const trigger = localDevice.getByRole('button', { name: /Folders/ });

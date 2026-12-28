@@ -1,24 +1,104 @@
 @layer components {
-  .navbar .syncshell-brand {
-    color: inherit;
-    display: inline-flex;
+  .navbar-top > .container {
+    display: flex;
     align-items: center;
-    gap: var(--space-3);
-    font-size: 24px;
-    font-weight: 600;
+    gap: var(--space-4);
+    min-height: 58px;
   }
 
-  .navbar-default .syncshell-brand:hover,
-  .navbar-default .syncshell-brand:focus {
-    color: inherit;
+  .navbar-top > .container::before,
+  .navbar-top > .container::after {
+    display: none;
   }
 
-  .syncshell-mark {
-    width: 28px;
-    height: 28px;
+  .navbar-top .syncshell-brand {
+    float: none;
     flex: none;
-    background-color: currentColor;
-    -webkit-mask: var(--syncshell-mark) center / contain no-repeat;
-    mask: var(--syncshell-mark) center / contain no-repeat;
+    height: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .navbar-top .navbar-text {
+    float: none;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  /* As the plugin writes it: small, bold and a little darker than the text. */
+  .navbar-top .syncshell-backend {
+    color: color-mix(in srgb, var(--color-text) 71%, black);
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  .navbar-top .syncshell-device {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: var(--space-2);
+  }
+
+  .syncshell-device > .syncshell-icon {
+    flex: none;
+    font-size: 18px;
+  }
+
+  .syncshell-device > strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .syncshell-total {
+    color: var(--color-info);
+  }
+
+  /* In the middle between the device and the menus. */
+  .navbar-top .syncshell-uptime {
+    margin-inline: auto;
+  }
+
+  .navbar-top > .container > .navbar-right {
+    display: flex;
+    flex: none;
+    float: none;
+    margin: 0;
+    margin-inline-start: auto;
+    padding: 0;
+  }
+
+  .navbar-top > .container > .syncshell-uptime + .navbar-right {
+    margin-inline-start: 0;
+  }
+
+  @media (max-width: 1000px) {
+    .navbar-top .syncshell-backend {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .navbar-top .syncshell-uptime {
+      display: none;
+    }
+
+    .navbar-top > .container {
+      gap: var(--space-3);
+    }
+
+    .navbar-top > .container > .syncshell-uptime + .navbar-right {
+      margin-inline-start: auto;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .navbar-top .syncshell-device {
+      display: none;
+    }
+
+    .navbar-top .navbar-right > li > a {
+      padding-inline: var(--space-3);
+    }
   }
 }

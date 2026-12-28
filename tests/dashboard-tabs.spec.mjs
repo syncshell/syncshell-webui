@@ -11,8 +11,19 @@ test('dashboard tabs move focus, wrap and activate from the keyboard', async ({
   const tablist = page.getByRole('tablist');
   const tabs = [
     {
-      control: tablist.getByRole('tab', { name: 'Overview', exact: true }),
-      panel: page.locator('#dashboard-overview'),
+      control: tablist.getByRole('tab', {
+        name: 'Files and Folders',
+        exact: true,
+      }),
+      panel: page.locator('#dashboard-files'),
+    },
+    {
+      control: tablist.getByRole('tab', { name: 'Devices', exact: true }),
+      panel: page.locator('#dashboard-devices'),
+    },
+    {
+      control: tablist.getByRole('tab', { name: /Notifications/ }),
+      panel: page.locator('#dashboard-notifications'),
     },
     {
       control: tablist.getByRole('tab', {
@@ -20,10 +31,6 @@ test('dashboard tabs move focus, wrap and activate from the keyboard', async ({
         exact: true,
       }),
       panel: page.locator('#dashboard-conflicts'),
-    },
-    {
-      control: tablist.getByRole('tab', { name: /Notifications/ }),
-      panel: page.locator('#dashboard-notifications'),
     },
   ];
 
@@ -51,13 +58,13 @@ test('dashboard tabs move focus, wrap and activate from the keyboard', async ({
   await expectActive(0);
 
   await page.keyboard.press('ArrowLeft');
-  await expectActive(2);
+  await expectActive(3);
 
   await page.keyboard.press('ArrowRight');
   await expectActive(0);
 
   await page.keyboard.press('End');
-  await expectActive(2);
+  await expectActive(3);
 
   await page.keyboard.press('Home');
   await expectActive(0);

@@ -68,6 +68,27 @@ export function duration(input, precision = 's') {
   return parts.join(' ') || '0' + precision;
 }
 
+/** At most three digits, for places that everybody looks at. */
+export function shortBytes(input) {
+  const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB'];
+  let value = input;
+  let unit = 0;
+  for (; value >= 999.5; unit++) value /= 1024;
+  return (
+    value.toFixed(unit === 0 || value >= 99.95 ? 0 : 1) + ' ' + units[unit]
+  );
+}
+
+/** The two largest units, without seconds. */
+export function shortDuration(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  if (days) return `${days}d ${hours % 24}h`;
+  if (hours) return `${hours}h ${minutes % 60}m`;
+  return `${minutes}m`;
+}
+
 export function timestamp(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';

@@ -6,6 +6,7 @@ import {
   folderStateClass,
   folderStateDetails,
   syncPercentage,
+  localTotal,
 } from '../app/features/folders/folder-status.mjs';
 import { compactNumber, unitPrefixed } from '../client/format.mjs';
 
@@ -156,4 +157,15 @@ test('compact counts truncate at k, M and B boundaries', () => {
   ]) {
     assert.equal(unitPrefixed(input, true), output);
   }
+});
+
+test('the total of all folders waits until each running one is known', () => {
+  const folders = [{ id: 'a' }, { id: 'b' }, { id: 'c', paused: true }];
+  const model = (localBytes) => ({ localBytes });
+  assert.equal(localTotal(folders, { a: model(1) }), 0);
+  assert.equal(
+    localTotal(folders, { a: model(1), b: model(2), c: model(4) }),
+    3,
+  );
+  assert.equal(localTotal([], {}), 0);
 });

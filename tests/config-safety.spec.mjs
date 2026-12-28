@@ -1,4 +1,9 @@
-import { keepConfig, test, expect } from './playwright-fixtures.mjs';
+import {
+  keepConfig,
+  showDevices,
+  test,
+  expect,
+} from './playwright-fixtures.mjs';
 
 test('nothing that needs the configuration opens before it is there', async ({
   page,
@@ -18,6 +23,7 @@ test('nothing that needs the configuration opens before it is there', async ({
   const addFolder = page.getByRole('button', { name: /Add Folder/ });
   const addDevice = page.getByRole('button', { name: /Add Remote Device/ });
   await expect(addFolder).toBeDisabled();
+  await showDevices(page);
   await expect(addDevice).toBeDisabled();
   await page.getByRole('link', { name: /Actions/ }).click();
   for (const name of ['Settings', 'Advanced', 'Show ID']) {
@@ -28,7 +34,6 @@ test('nothing that needs the configuration opens before it is there', async ({
   }
 
   release();
-  await expect(addFolder).toBeEnabled();
   await expect(addDevice).toBeEnabled();
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
@@ -41,6 +46,7 @@ test('a folder shared meanwhile shows in the open device editor and stays shared
   syncthing.configure();
   const config = await keepConfig(page);
   await page.goto('/');
+  await showDevices(page);
   const remote = page.locator('.dashboard-remotes .panel').first();
   await remote.locator('.panel-heading').click();
   await remote.getByRole('button', { name: /Edit/ }).click();

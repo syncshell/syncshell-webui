@@ -1,0 +1,195 @@
+@layer features {
+  .file-tree ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .file-tree {
+    font-size: var(--text-body);
+    padding-bottom: var(--space-2);
+  }
+
+  .file-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    padding-inline-start: calc(
+      var(--space-4) + (var(--file-level, 1) - 1) * 18px
+    );
+    cursor: pointer;
+  }
+
+  .file-item > .file-row:hover {
+    background-color: var(--color-surface-muted);
+  }
+
+  /* A directory can have a thousand rows, most of them outside the window. */
+  .file-item > .file-row {
+    content-visibility: auto;
+    contain-intrinsic-height: auto 33px;
+  }
+
+  .file-item:focus {
+    outline: none;
+  }
+
+  .file-item:focus-visible > .file-row {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+
+  .file-row > svg {
+    flex: none;
+  }
+
+  .file-columns {
+    cursor: default;
+    font-size: var(--text-small);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .file-name {
+    flex: 1 1 0;
+    min-width: 6em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .file-state {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-small);
+  }
+
+  .file-count,
+  .file-size {
+    flex: none;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .file-count {
+    width: 60px;
+  }
+
+  .file-size {
+    width: 74px;
+  }
+
+  .file-mark-cell {
+    flex: none;
+    width: 40px;
+    text-align: center;
+    line-height: 1;
+  }
+
+  .file-fold {
+    transition: transform var(--motion-fast);
+  }
+
+  .file-fold.open {
+    transform: rotate(90deg);
+  }
+
+  .file-role-warning {
+    color: var(--color-warning);
+  }
+
+  .file-mark {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .file-latest {
+    background: currentColor;
+  }
+
+  .file-another {
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
+
+  .file-legend {
+    margin-top: var(--space-1);
+  }
+
+  .file-note,
+  .file-details {
+    padding: var(--space-1) var(--space-4) var(--space-2);
+    padding-inline-start: calc(
+      var(--space-4) + 22px + (var(--file-level, 1) - 1) * 18px
+    );
+  }
+
+  .file-details {
+    overflow-wrap: anywhere;
+  }
+
+  .file-details p {
+    margin: 0 0 var(--space-3);
+  }
+
+  .file-help {
+    white-space: pre-line;
+  }
+
+  .file-versions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-3);
+  }
+
+  .file-versions > svg {
+    font-size: 24px;
+  }
+
+  .file-version {
+    align-self: stretch;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+  }
+
+  .file-version.missing {
+    border-style: dashed;
+  }
+
+  @media (max-width: 600px) {
+    .file-count {
+      display: none;
+    }
+
+    .file-row {
+      gap: var(--space-2);
+      padding-inline-end: var(--space-2);
+    }
+
+    .file-name {
+      min-width: 4.5em;
+    }
+
+    .file-size {
+      width: 64px;
+    }
+
+    .file-mark-cell {
+      width: 32px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .file-fold {
+      transition: none;
+    }
+  }
+}
