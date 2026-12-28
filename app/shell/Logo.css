@@ -8,8 +8,15 @@
     color: var(--color-text-strong);
   }
 
-  .syncshell-logo > span {
+  .syncshell-logo span {
     display: flex;
+  }
+
+  /* The last line stands on the lower edge of the mark. */
+  .syncshell-name {
+    flex-direction: column;
+    justify-content: space-between;
+    height: 48px;
   }
 
   /* The size that the moving drawing is made for. */
@@ -27,5 +34,16 @@
     width: 104px;
     height: 27px;
     overflow: visible;
+  }
+
+  /* As the plugin writes it: small, bold and a little darker than the text. */
+  .syncshell-backend {
+    width: 104px;
+    height: 9px;
+    overflow: visible;
+    fill: color-mix(in srgb, var(--color-text) 71%, black);
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: 8.4px;
+    font-weight: 700;
   }
 }

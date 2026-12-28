@@ -15,18 +15,30 @@ const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 export function Logo({ moving }) {
   const state = moving && !calm.matches ? 'moving' : 'still';
   return (
-    <span class="syncshell-logo" role="img" aria-label="Syncshell">
+    <span
+      class="syncshell-logo"
+      role="img"
+      aria-label="Syncshell, backend: Syncthing"
+    >
       <span
         class="syncshell-mark"
         data-state={state}
         aria-hidden="true"
         dangerouslySetInnerHTML={pictures[state]}
       />
-      <span
-        class="syncshell-word"
-        aria-hidden="true"
-        dangerouslySetInnerHTML={pictures.word}
-      />
+      <span class="syncshell-name">
+        <span
+          class="syncshell-word"
+          aria-hidden="true"
+          dangerouslySetInnerHTML={pictures.word}
+        />
+        {/* As wide as the name above it, whatever font there is. */}
+        <svg class="syncshell-backend" viewBox="0 0 104 9" aria-hidden="true">
+          <text x="1.5" y="9" textLength="99.5" lengthAdjust="spacingAndGlyphs">
+            (BACKEND: SYNCTHING)
+          </text>
+        </svg>
+      </span>
     </span>
   );
 }

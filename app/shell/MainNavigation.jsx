@@ -61,7 +61,6 @@ export function MainNavigation({
         <span class="navbar-brand syncshell-brand">
           <Logo moving={moving} />
         </span>
-        <span class="navbar-text syncshell-backend">(BACKEND: SYNCTHING)</span>
         {authenticated && (
           <p class="navbar-text syncshell-device">
             <span class="text-muted">@</span>

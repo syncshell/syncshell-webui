@@ -208,7 +208,7 @@ test('the header names the device, and the logo moves only with data', async ({
   await page.goto('/');
 
   const header = page.getByRole('navigation', { name: 'Main' });
-  await expect(header.getByRole('img', { name: 'Syncshell' })).toBeVisible();
+  await expect(header.getByRole('img', { name: /Syncshell/ })).toBeVisible();
   await expect(header).toContainText('(BACKEND: SYNCTHING)');
   await expect(header).toContainText('(6.8 GiB)');
   await expect(header).toContainText('Uptime: 2d 7h');

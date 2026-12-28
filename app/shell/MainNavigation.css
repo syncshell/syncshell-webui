@@ -25,14 +25,6 @@
     white-space: nowrap;
   }
 
-  /* As the plugin writes it: small, bold and a little darker than the text. */
-  .navbar-top .syncshell-backend {
-    color: color-mix(in srgb, var(--color-text) 71%, black);
-    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
-    font-size: var(--text-small);
-    font-weight: 700;
-  }
-
   .navbar-top .syncshell-device {
     display: flex;
     align-items: center;
@@ -70,12 +62,6 @@
 
   .navbar-top > .container > .syncshell-uptime + .navbar-right {
     margin-inline-start: 0;
-  }
-
-  @media (max-width: 1000px) {
-    .navbar-top .syncshell-backend {
-      display: none;
-    }
   }
 
   @media (max-width: 767px) {
