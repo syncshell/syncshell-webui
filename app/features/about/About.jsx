@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { version as webuiVersion } from '../../../package.json';
 import { Dialog } from '../../ui/Dialog.jsx';
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
 import { Tabs } from '../../ui/Tabs.jsx';
@@ -34,16 +35,21 @@ export function About({ api, version, onClose }) {
   return (
     <Dialog title="About" large status="info" icon="heart" onClose={onClose}>
       <h2 class="text-center">
-        <a
-          href="https://github.com/syncshell/syncshell-webui"
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a href="https://syncshell.io" target="_blank" rel="noreferrer">
           Syncshell
         </a>
       </h2>
       <p class="text-center">
-        A focused Syncthing web interface for Syncshell.
+        {t('Web UI')} {webuiVersion} ·{' '}
+        <a
+          href="https://github.com/syncshell/syncshell-webui/blob/main/LICENSE"
+          target="_blank"
+          rel="noreferrer"
+        >
+          MPL 2.0
+        </a>
+        <br />
+        {t('An independent project, not part of Syncthing.')}
       </p>
       <p class="text-center">
         Syncthing {version.version || ''} {version.codename || ''}

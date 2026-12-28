@@ -5,34 +5,19 @@ import { MenuButton } from '../ui/MenuButton.jsx';
 import { Logo } from './Logo.jsx';
 import './MainNavigation.css';
 
+const repository = 'https://github.com/syncshell/syncshell-webui';
+
 const helpLinks = [
-  {
-    label: 'Introduction',
-    url: 'https://github.com/syncshell/syncshell-webui#readme',
-  },
-  {
-    label: 'Home page',
-    url: 'https://github.com/syncshell/syncshell-webui',
-  },
-  { label: 'Documentation', url: 'https://docs.syncthing.net/' },
-  {
-    label: 'Support',
-    url: 'https://github.com/syncshell/syncshell-webui/issues',
-  },
-  {
-    label: 'Changelog',
-    url: 'https://github.com/syncshell/syncshell-webui/releases',
-  },
-  { label: 'Statistics', url: 'https://data.syncthing.net/' },
-  {
-    label: 'Bugs',
-    url: 'https://github.com/syncshell/syncshell-webui/issues',
-  },
-  {
-    label: 'Source Code',
-    url: 'https://github.com/syncshell/syncshell-webui',
-  },
+  { label: 'Documentation', url: 'https://syncshell.io/docs/web/' },
+  { label: 'Syncthing Docs', url: 'https://docs.syncthing.net/' },
+  null,
+  { label: 'Home Page', url: 'https://syncshell.io' },
+  { label: 'Changelog', url: repository + '/releases' },
+  { label: 'Source Code', url: repository },
+  { label: 'Report a Problem', url: repository + '/issues' },
 ];
+
+const Divider = () => <li class="divider" role="separator" />;
 
 export function MainNavigation({
   api,
@@ -96,13 +81,18 @@ export function MainNavigation({
           >
             {({ close }) => (
               <>
-                {helpLinks.map(({ label, url }) => (
-                  <li key={label}>
-                    <a href={url} target="_blank" rel="noreferrer">
-                      {t(label)}
-                    </a>
-                  </li>
-                ))}
+                {helpLinks.map((link) =>
+                  link ? (
+                    <li key={link.label}>
+                      <a href={link.url} target="_blank" rel="noreferrer">
+                        {t(link.label)}
+                      </a>
+                    </li>
+                  ) : (
+                    <Divider key="divider" />
+                  ),
+                )}
+                <Divider />
                 <li>
                   <a
                     href="#about"
@@ -173,23 +163,6 @@ export function MainNavigation({
                       {t('Logs')}
                     </a>
                   </li>
-                  {(upgradeInfo?.newer || upgradeInfo?.majorNewer) && (
-                    <li>
-                      <a
-                        href="#upgrade"
-                        onClick={(event) =>
-                          open(event, { type: 'upgrade' }, close)
-                        }
-                      >
-                        {t('Upgrade')} {upgradeInfo.latest}
-                      </a>
-                    </li>
-                  )}
-                  <li>
-                    <a href="rest/debug/support" target="_blank">
-                      {t('Support Bundle')}
-                    </a>
-                  </li>
                   {(config.gui?.user || config.gui?.authMode === 'ldap') && (
                     <li>
                       <a
@@ -204,6 +177,24 @@ export function MainNavigation({
                       </a>
                     </li>
                   )}
+                  <Divider />
+                  <li>
+                    <a href="rest/debug/support" target="_blank">
+                      {t('Syncthing Support Bundle')}
+                    </a>
+                  </li>
+                  {(upgradeInfo?.newer || upgradeInfo?.majorNewer) && (
+                    <li>
+                      <a
+                        href="#upgrade"
+                        onClick={(event) =>
+                          open(event, { type: 'upgrade' }, close)
+                        }
+                      >
+                        {t('Upgrade Syncthing to')} {upgradeInfo.latest}
+                      </a>
+                    </li>
+                  )}
                   <li>
                     <a
                       href="#restart"
@@ -211,7 +202,7 @@ export function MainNavigation({
                         open(event, { type: 'restart' }, close)
                       }
                     >
-                      {t('Restart')}
+                      {t('Restart Syncthing')}
                     </a>
                   </li>
                   <li>
@@ -221,7 +212,7 @@ export function MainNavigation({
                         open(event, { type: 'shutdown' }, close)
                       }
                     >
-                      {t('Shut Down')}
+                      {t('Shut Down Syncthing')}
                     </a>
                   </li>
                 </>

@@ -15,7 +15,9 @@ test('upgrade confirmation reports API failures without claiming a restart', asy
   });
   await page.goto('/');
   await page.getByRole('link', { name: /Actions/ }).click();
-  await page.getByRole('link', { name: 'Upgrade v2.1.4', exact: true }).click();
+  await page
+    .getByRole('link', { name: 'Upgrade Syncthing to v2.1.4', exact: true })
+    .click();
   const dialog = page.getByRole('dialog', { name: 'Upgrade', exact: true });
   await expect(dialog).toContainText('Are you sure you want to upgrade?');
   expect(writes).toBe(0);
@@ -38,7 +40,9 @@ test('major upgrades warn about incompatible changes', async ({
   );
   await page.goto('/');
   await page.getByRole('link', { name: /Actions/ }).click();
-  await page.getByRole('link', { name: 'Upgrade v3.0.0', exact: true }).click();
+  await page
+    .getByRole('link', { name: 'Upgrade Syncthing to v3.0.0', exact: true })
+    .click();
   await expect(
     page.getByRole('dialog', { name: 'Major Upgrade', exact: true }),
   ).toContainText('may not be compatible');
