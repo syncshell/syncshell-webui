@@ -739,3 +739,30 @@ test('errors that only wait for a device are told from failures', async (t) => {
   assert.equal(state.model.docs.waitingItems, undefined);
   assert.equal(fixture.callsFor('folder/errors').length, 1);
 });
+
+test('a folder that waits for a device is never shown as failed on loading', async (t) => {
+  const fixture = await createSessionFixture(t);
+  const folder = { id: 'docs', devices: [] };
+  fixture.responses['db/status'] = { state: 'idle', errors: 1 };
+  fixture.responses['folder/errors'] = {
+    errors: [{ path: 'a', error: 'syncing: pull: connection closed' }],
+  };
+  let whileReading;
+  fixture.beforeAnswer('folder/errors', () => {
+    whileReading = fixture.state().model.docs;
+  });
+  const state = await fixture.emit('ConfigSaved', {
+    ...fixture.responses.config,
+    folders: [folder],
+  });
+  assert.equal(whileReading, undefined);
+  assert.equal(state.model.docs.waitingItems, 1);
+
+  fixture.failures.set('GET folder/errors', new Error('busy'));
+  const failed = await fixture.emit('ConfigSaved', {
+    ...fixture.responses.config,
+    folders: [{ ...folder, id: 'other' }],
+  });
+  assert.equal(failed.model.other.errors, 1);
+  assert.equal(failed.model.other.waitingItems, undefined);
+});

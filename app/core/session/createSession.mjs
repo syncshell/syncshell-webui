@@ -154,8 +154,16 @@ export function createSession(
         .filter((folder) => !folder.paused)
         .map(async (folder) => {
           const model = await read('db/status', { folder: folder.id });
-          update(withSummary(state, folder.id, model));
-          await refreshFolderErrors(folder.id);
+          // Both at once, or a folder that only waits is red for a moment.
+          const errors =
+            model?.errors > 0 &&
+            (await read('folder/errors', { folder: folder.id }).catch(
+              () => null,
+            ));
+          const next = withSummary(state, folder.id, model);
+          update(
+            errors ? withErrors(next, folder.id, errors.errors || []) : next,
+          );
         }),
     );
     await Promise.all(
