@@ -4,6 +4,45 @@ A Preact interface served by Syncthing itself. Use it independently or through
 the Syncshell Quickshell plugin. Syncthing supplies authentication, REST, events
 and synchronization; the release carries all frontend assets.
 
+![Files with their sync state on the left, folders with their activity on the right](assets/overview.png)
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>Files and folders</h4>
+      <a href="assets/files.png">
+        <img src="assets/files.png" width="100%"
+          alt="The local and the latest version of a file side by side">
+      </a>
+    </td>
+    <td width="50%" valign="top">
+      <h4>Devices</h4>
+      <a href="assets/devices.png">
+        <img src="assets/devices.png" width="100%"
+          alt="This device and the remote ones with rates and connections">
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>Notifications</h4>
+      <a href="assets/notifications.png">
+        <img src="assets/notifications.png" width="100%"
+          alt="A new device and an offered folder, each with its actions">
+      </a>
+    </td>
+    <td width="50%" valign="top">
+      <h4>Resolve sync conflicts (beta)</h4>
+      <a href="assets/conflicts.png">
+        <img src="assets/conflicts.png" width="100%"
+          alt="Current files beside their conflict copies">
+      </a>
+    </td>
+  </tr>
+</table>
+
+The pictures show invented data in the Nord theme of Omarchy.
+
 ## Install a release
 
 Download the archive and its `.sha256` file from this repository's releases.
