@@ -84,7 +84,7 @@ export function RestoreVersionsDialog({ api, folder, onClose }) {
             />
           </label>
           <label>
-            {t('Filter by date')} · {t('From')}
+            {t('Filter by date')} · {t('From (date)')}
             <input
               class="form-control"
               type="datetime-local"
@@ -94,7 +94,7 @@ export function RestoreVersionsDialog({ api, folder, onClose }) {
             />
           </label>
           <label>
-            {t('Filter by date')} · {t('To')}
+            {t('Filter by date')} · {t('To (date)')}
             <input
               class="form-control"
               type="datetime-local"

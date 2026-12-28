@@ -14,6 +14,11 @@ const durationUnits = [
   { label: 's', seconds: 1 },
 ];
 
+// Between words from right to left, a number and its unit would change places
+// without this mark in front.
+const keepOrder = (text) =>
+  globalThis.document?.documentElement.dir === 'rtl' ? '\u200e' + text : text;
+
 export function compactNumber(input) {
   if (!Number.isFinite(input) || input < 0) {
     return '-';
@@ -41,17 +46,17 @@ export function unitPrefixed(input, binary) {
     if (numericInput <= factor ** power) continue;
     const value = numericInput / factor ** power;
     const whole = power === 4 ? value > 1000 : binary && value >= 1000;
-    return (
+    return keepOrder(
       value.toLocaleString(
         undefined,
         whole ? { maximumFractionDigits: 0 } : { maximumSignificantDigits: 3 },
       ) +
-      ' ' +
-      suffix +
-      (binary ? 'i' : '')
+        ' ' +
+        suffix +
+        (binary ? 'i' : ''),
     );
   }
-  return Math.round(numericInput).toLocaleString() + ' ';
+  return keepOrder(Math.round(numericInput).toLocaleString() + ' ');
 }
 
 export function duration(input, precision = 's') {
@@ -74,8 +79,8 @@ export function shortBytes(input) {
   let value = input;
   let unit = 0;
   for (; value >= 999.5; unit++) value /= 1024;
-  return (
-    value.toFixed(unit === 0 || value >= 99.95 ? 0 : 1) + ' ' + units[unit]
+  return keepOrder(
+    value.toFixed(unit === 0 || value >= 99.95 ? 0 : 1) + ' ' + units[unit],
   );
 }
 
@@ -93,8 +98,8 @@ export function timestamp(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   const pad = (value) => String(value).padStart(2, '0');
-  return (
+  return keepOrder(
     `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
-    `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+      `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`,
   );
 }

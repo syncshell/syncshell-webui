@@ -11,7 +11,7 @@ test('accepted fields, compact values and icon-only help stay readable in Englis
   syncthing,
 }) => {
   syncthing.configure();
-  await openFolder(page, '?lang=de');
+  await openFolder(page, '?lang=sv');
   const summary = page.locator('.folder-state-summary');
   await expect(summary).toContainText('109.2k');
   await expect(summary).toContainText('6.85 GiB');

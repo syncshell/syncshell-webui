@@ -223,7 +223,10 @@ export function SettingsDialog({
                 </p>
                 {advancedSections.map((section) => (
                   <details key={section.path} class="panel panel-default">
-                    <summary class="panel-heading">{t(section.label)}</summary>
+                    <summary class="panel-heading">
+                      {t(section.label)}
+                      {section.name}
+                    </summary>
                     <div class="panel-body">
                       <SettingsFields
                         describedBy={error ? 'settings-error' : undefined}

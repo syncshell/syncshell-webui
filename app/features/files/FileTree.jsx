@@ -11,7 +11,7 @@ import {
   createReader,
   folderRevision,
 } from './fileSource.mjs';
-import { folderEntry, listDirectory } from './file-states.mjs';
+import { folderEntry, listDirectory, sayAll } from './file-states.mjs';
 import { roleClass } from '../folders/folder-status.mjs';
 import { moveInTree } from './treeKeys.mjs';
 import './FileTree.css';
@@ -55,7 +55,8 @@ function TreeItem({ entry, level, progress, first, children }) {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const { directory, state } = entry;
-  let label = t(state);
+  let label = sayAll(t, [state]);
+  const help = sayAll(t, entry.help || []);
   if (progress && entry.sync === 'warning')
     label = `${t('Syncing')} ${Math.floor((100 * progress.bytesDone) / progress.bytesTotal)}%`;
   let icon = 'file';
@@ -78,14 +79,11 @@ function TreeItem({ entry, level, progress, first, children }) {
       <div class="file-row" style={{ '--file-level': level }}>
         <Icon name="chevron" class={open ? 'file-fold open' : 'file-fold'} />
         <Icon name={icon} class="text-muted" />
-        <span class="file-name" title={entry.name}>
+        <span class="file-name" dir="auto" title={entry.name}>
           {entry.name}
         </span>
         {label && (
-          <span
-            class={`file-state ${roleClass(entry.role)}`}
-            title={entry.help}
-          >
+          <span class={`file-state ${roleClass(entry.role)}`} title={help}>
             {label}
           </span>
         )}
@@ -98,7 +96,7 @@ function TreeItem({ entry, level, progress, first, children }) {
         <span class="file-size">
           {entry.size !== undefined && unitPrefixed(entry.size, true) + 'B'}
         </span>
-        <span class="file-mark-cell" title={entry.help}>
+        <span class="file-mark-cell" title={help}>
           {entry.sync && <Mark {...entry} />}
         </span>
       </div>
@@ -163,7 +161,7 @@ function Directory({ source, view, path, level, failure }) {
                 view={view}
                 path={file}
                 level={level + 1}
-                failure={entry.state === 'Failed' && entry.help}
+                failure={entry.state === 'Failed' && sayAll(t, entry.help)}
               />
             ) : (
               <FileDetails
@@ -180,7 +178,7 @@ function Directory({ source, view, path, level, failure }) {
       {listing?.more > 0 && (
         <Note level={level}>
           {t('{%count%} more are not shown.', {
-            count: listing.more.toLocaleString(),
+            count: listing.more,
           })}
         </Note>
       )}

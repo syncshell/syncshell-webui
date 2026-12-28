@@ -1,3 +1,5 @@
+import { readingKey } from '../../ui/readingKey.mjs';
+
 const PAGE = 12;
 
 /**
@@ -14,7 +16,7 @@ export function moveInTree(event, open, setOpen) {
   const at = items.indexOf(item);
   const go = (index) =>
     items[Math.max(0, Math.min(items.length - 1, index))].focus();
-  switch (event.key) {
+  switch (readingKey(event)) {
     case 'ArrowDown':
       go(at + 1);
       break;

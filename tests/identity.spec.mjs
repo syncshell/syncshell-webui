@@ -55,13 +55,14 @@ test('About lists attribution, licenses, and daemon paths', async ({
   await page.getByRole('link', { name: /Help/ }).click();
   await page.getByRole('link', { name: 'About', exact: true }).click();
   const about = page.getByRole('dialog', { name: 'About', exact: true });
-  await expect(about).toContainText('Jakob Borg');
-  await about
-    .getByRole('tab', { name: 'Included Software', exact: true })
-    .click();
+  await expect(
+    about.getByRole('link', { name: 'The Syncthing Authors', exact: true }),
+  ).toHaveAttribute('href', /syncthing\/blob\/main\/AUTHORS$/);
   await expect(about).not.toContainText('AngularJS');
   const license = await about
-    .getByRole('link', { name: 'MIT license', exact: true })
+    .getByRole('listitem')
+    .filter({ hasText: 'Bootstrap' })
+    .getByRole('link', { name: 'License', exact: true })
     .getAttribute('href');
   expect((await page.request.get(license)).status()).toBe(200);
   await about.getByRole('tab', { name: 'Paths', exact: true }).click();

@@ -3,7 +3,7 @@ import { timestamp, unitPrefixed } from '../../../client/format.mjs';
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
 import { Icon } from '../../ui/Icon.jsx';
 import { deviceName } from '../devices/device-status.mjs';
-import { compareVersions } from './file-states.mjs';
+import { compareVersions, sayAll } from './file-states.mjs';
 
 // A version names its device by the first letters of the ID.
 const nameOf = (devices, id) =>
@@ -73,12 +73,11 @@ export function FileDetails({ source, view, path, entry, level }) {
     .map(({ id }) => nameOf(devices, id))
     .filter((name, index, all) => name && all.indexOf(name) === index);
   // Both versions are known here, which says more than the first line.
-  const help = ['Out of Sync', 'Waiting for a Device'].includes(entry.state)
-    ? entry.help.split('\n').slice(1).join('\n')
-    : entry.help;
+  const known = ['Out of Sync', 'Waiting for a Device'].includes(entry.state);
+  const help = sayAll(t, (entry.help || []).slice(known ? 1 : 0));
   return (
     <div class="file-details" style={{ '--file-level': level }}>
-      {entry.state && help && <p class="file-help">{t(help)}</p>}
+      {entry.state && help && <p class="file-help">{help}</p>}
       {!['Ignored', 'Failed'].includes(entry.state) && (
         <p>{t(versions.text)}</p>
       )}

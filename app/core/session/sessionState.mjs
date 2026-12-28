@@ -98,8 +98,10 @@ export function reduceFolderEvent(state, event) {
       if (!state.model[data.folder]) return state;
       const scanProgress = { ...state.scanProgress };
       if (data.to === 'scanning') delete scanProgress[data.folder];
+      const isOver = data.to !== 'error' && state.error?.folder === data.folder;
       return {
         ...state,
+        error: isOver ? null : state.error,
         scanProgress,
         model: {
           ...state.model,

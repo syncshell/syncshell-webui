@@ -38,11 +38,15 @@ procedure.
 
 ## Language
 
-The Web UI follows the browser's preferred language and ships English,
-Simplified Chinese (`zh-CN`) and Traditional Chinese (`zh-TW`) catalogs. Pick a
-language from the globe menu in the navigation bar, or add `?lang=zh-CN` to the
-GUI URL. The choice is remembered in local storage (`SYN_LANG`); a missing
-catalog falls back to English.
+The Web UI follows the browser's preferred language and comes in 17: Arabic,
+Belarusian, Bengali, Chinese (simplified and traditional), English, French,
+German, Hindi, Indonesian, Italian, Portuguese (Brazil), Russian, Spanish,
+Turkish, Ukrainian, and Urdu. Pick one from the globe menu in the navigation
+bar, or add `?lang=de` to the GUI URL. The choice is remembered in the browser.
+
+The translations build on those of the Syncthing community, and the Chinese ones
+are by [Infinifar](https://github.com/Infinifar). Corrections by native speakers
+are welcome, see [static/assets/lang](static/assets/lang/README.txt).
 
 ## Develop
 

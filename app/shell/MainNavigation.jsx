@@ -43,7 +43,7 @@ export function MainNavigation({
   }
 
   return (
-    <nav class="navbar navbar-top navbar-default" aria-label="Main">
+    <nav class="navbar navbar-top navbar-default" aria-label={t('Main')}>
       <div class="container">
         <span class="navbar-brand syncshell-brand">
           <Logo moving={moving} />
@@ -72,7 +72,7 @@ export function MainNavigation({
         <ul class="nav navbar-nav navbar-right">
           <MenuButton
             as="li"
-            className="action-menu"
+            className="action-menu language-menu"
             triggerAs="a"
             triggerHref="#language"
             label={

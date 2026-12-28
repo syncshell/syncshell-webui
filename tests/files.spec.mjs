@@ -102,7 +102,8 @@ test('the file tree works from the keyboard with one tab stop', async ({
   const row = (name) => tree.getByRole('treeitem', { name });
   const folder = row('Folder under test');
   await expect(folder).toBeVisible();
-  await page.getByRole('button', { name: 'Recent Changes' }).focus();
+  const search = page.getByRole('searchbox', { name: 'Search all files' });
+  await search.focus();
   await page.keyboard.press('Tab');
   await expect(folder).toBeFocused();
 
@@ -123,9 +124,7 @@ test('the file tree works from the keyboard with one tab stop', async ({
   await expect(tree.locator('[tabindex="0"].file-item')).toHaveCount(1);
 
   await page.keyboard.press('Shift+Tab');
-  await expect(
-    page.getByRole('button', { name: 'Recent Changes' }),
-  ).toBeFocused();
+  await expect(search).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(row('letter.odt')).toBeFocused();
   await page.keyboard.press('Home');
@@ -143,6 +142,7 @@ test('new files appear, and a hidden tree asks for nothing', async ({
   await tree.getByText('Folder under test').click();
   await expect(tree.getByText('budget.ods')).toBeVisible();
 
+  // Without a gap in the numbers, which would mean that events were missed.
   const summary = (id, sequence) =>
     syncthing.emitEvent({
       id,
@@ -162,14 +162,14 @@ test('new files appear, and a hidden tree asks for nothing', async ({
       },
     });
   directories[''].push({ name: 'added.txt', type: FILE, size: 1 });
-  await summary(3, 2);
+  await summary(2, 2);
   await expect(tree.getByText('added.txt')).toBeVisible();
-  await summary(4, 2);
+  await summary(3, 2);
 
   await page.getByRole('tab', { name: 'Devices', exact: true }).click();
   const before = reads.length;
   directories[''].push({ name: 'later.txt', type: FILE, size: 1 });
-  await summary(5, 3);
+  await summary(4, 3);
   await page.waitForTimeout(2500);
   expect(reads.length).toBe(before);
   await page.getByRole('tab', { name: 'Files and Folders' }).click();

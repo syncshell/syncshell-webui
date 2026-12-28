@@ -198,8 +198,12 @@ export function createSession(
         )
         .flatMap((device) =>
           config.folders
-            .filter((folder) =>
-              folder.devices.some((item) => item.deviceID === device.deviceID),
+            .filter(
+              (folder) =>
+                !folder.paused &&
+                folder.devices.some(
+                  (item) => item.deviceID === device.deviceID,
+                ),
             )
             .map(async (folder) => {
               try {
@@ -484,7 +488,10 @@ export function createSession(
     } catch (error) {
       const { label } =
         state.config.folders.find((item) => item.id === folder) || {};
-      if (folder) error.message = `${label || folder}: ${error.message}`;
+      if (folder) {
+        error.message = `${label || folder}: ${error.message}`;
+        error.folder = folder;
+      }
       rethrowCommandError(error);
     }
   }

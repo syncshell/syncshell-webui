@@ -31,7 +31,7 @@ test('dashboard cards keep useful widths across viewports', async ({
   expect(desktopFolders.width).toBeGreaterThan(580);
   expect(desktopFiles.width).toBeGreaterThan(1180);
   expect(desktopFiles.x).toBeLessThan(desktopFolders.x);
-  const tree = await box(files.locator('.panel'));
+  const tree = await box(files.getByLabel('Search all files'));
   const card = await box(folders.locator('.panel').first());
   expect(Math.abs(tree.y - card.y)).toBeLessThan(1);
 

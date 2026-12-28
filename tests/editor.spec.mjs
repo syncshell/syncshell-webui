@@ -128,7 +128,7 @@ test('a new folder stays paused through ignore load/save failures and retries', 
   ).toHaveAttribute('aria-disabled', 'true');
   await expect(
     dialog.getByRole('checkbox', { name: 'Watch for Changes', exact: true }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   await dialog
     .getByRole('combobox', { name: 'Folder Type', exact: true })
     .selectOption('sendreceive');

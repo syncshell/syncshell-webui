@@ -13,13 +13,13 @@ test('the language menu switches the interface and remembers the choice', async 
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
   await expect(
-    page.getByRole('tab', { name: '概览', exact: true }),
+    page.getByRole('tab', { name: '文件和文件夹', exact: true }),
   ).toBeVisible();
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
   await expect(
-    page.getByRole('tab', { name: '概览', exact: true }),
+    page.getByRole('tab', { name: '文件和文件夹', exact: true }),
   ).toBeVisible();
 });
 
@@ -31,7 +31,7 @@ test('the lang query selects a catalog and overrides the saved choice', async ({
   await page.goto('/?lang=zh-TW');
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
   await expect(
-    page.getByRole('tab', { name: '概覽', exact: true }),
+    page.getByRole('tab', { name: '檔案和資料夾', exact: true }),
   ).toBeVisible();
 });
 
@@ -49,7 +49,7 @@ test('a browser language selects a catalog without saving it', async ({
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
   await expect(
-    page.getByRole('tab', { name: '概览', exact: true }),
+    page.getByRole('tab', { name: '文件和文件夹', exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(() => localStorage.getItem('SYN_LANG')),

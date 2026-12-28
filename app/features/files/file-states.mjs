@@ -61,7 +61,29 @@ const notCompared = {
   Unshared: 'This folder is not shared with another device.',
 };
 
-const countItems = (count) => (count === 1 ? '1 item' : count + ' items');
+// A text with a number, for t(). English has its two forms here.
+const counted = (one, other, count) => [count === 1 ? one : other, { count }];
+const troubles = {
+  failed: (count) =>
+    counted('{%count%} item failed', '{%count%} items failed', count),
+  behind: (count) =>
+    counted('{%count%} item out of sync', '{%count%} items out of sync', count),
+  changed: (count) =>
+    counted(
+      '{%count%} item changed only here',
+      '{%count%} items changed only here',
+      count,
+    ),
+  unexpected: (count) =>
+    counted('{%count%} unexpected item', '{%count%} unexpected items', count),
+};
+
+/** Texts are kept as keys with their values and translated where they show. */
+export const sayAll = (t, texts) =>
+  texts
+    .map((text) => (Array.isArray(text) ? t(...text) : t(text)))
+    .filter(Boolean)
+    .join('\n');
 
 export const folderState = (folder, info) =>
   folderStatePresentation(folderStatus(folder, info)).label;
@@ -82,15 +104,14 @@ export function folderEntry(folder, info, unscanned) {
   const { role } = folderStatePresentation(folderStatus(folder, info));
   const help = [];
   if (info && !folder.paused) {
-    if (failedItems(info) > 0)
-      help.push('Failed: ' + countItems(failedItems(info)));
+    if (failedItems(info) > 0) help.push(troubles.failed(failedItems(info)));
     if (info.needTotalItems > 0)
-      help.push('Out of sync: ' + countItems(info.needTotalItems));
+      help.push(troubles.behind(info.needTotalItems));
     if (info.receiveOnlyTotalItems > 0)
       help.push(
-        (folder.type === 'receiveencrypted'
-          ? 'Unexpected: '
-          : 'Changed only here: ') + countItems(info.receiveOnlyTotalItems),
+        folder.type === 'receiveencrypted'
+          ? troubles.unexpected(info.receiveOnlyTotalItems)
+          : troubles.changed(info.receiveOnlyTotalItems),
       );
   }
   help.push(meanings[state]);
@@ -105,7 +126,7 @@ export function folderEntry(folder, info, unscanned) {
     sync,
     state: state === 'Up to Date' ? '' : state,
     role,
-    help: help.join('\n'),
+    help,
   };
 }
 
@@ -116,26 +137,20 @@ const isInternal = (name) =>
   name.startsWith('~syncthing~');
 
 function say(entry, state, role = 'warning') {
-  Object.assign(entry, { state, role, help: meanings[state] });
+  Object.assign(entry, { state, role, help: [meanings[state]] });
 }
 
-function troubleBelow({ failed, behind, changed }) {
-  const lines = [
-    ['Failed', failed],
-    ['Out of sync', behind],
-    ['Changed only here', changed],
-  ].flatMap(([name, count]) =>
-    count ? [name + ': ' + countItems(count)] : [],
-  );
-  let state = countItems(changed) + ' changed only here';
-  if (failed) state = countItems(failed) + ' failed';
-  else if (behind) state = countItems(behind) + ' out of sync';
-  const role = failed ? 'danger' : 'warning';
+function troubleBelow(counts) {
+  const lines = ['failed', 'behind', 'changed']
+    .filter((kind) => counts[kind])
+    .map((kind) => troubles[kind](counts[kind]));
+  const role = counts.failed ? 'danger' : 'warning';
   return {
-    state,
+    // The first is the worst.
+    state: lines[0],
     role,
     sync: role,
-    help: [...lines, 'Open this directory to see where.'].join('\n'),
+    help: [...lines, 'Open this directory to see where.'],
   };
 }
 
@@ -165,7 +180,7 @@ function markExceptions(rows, directory, folder, exceptions) {
         here: 'nothing',
         sync: 'warning',
         state: '',
-        help: '',
+        help: [],
       });
     if (!deeper.length) return rows.get(name);
     if (!below.has(name)) below.set(name, { failed: 0, behind: 0, changed: 0 });
@@ -184,18 +199,18 @@ function markExceptions(rows, directory, folder, exceptions) {
     else {
       if (!entry.directory) entry.size = file.size;
       say(entry, 'Out of Sync');
-      entry.help = 'The latest version is not on this device yet.';
+      entry.help = ['The latest version is not on this device yet.'];
     }
     if (file.queue === 'progress') {
       entry.state = 'Syncing';
-      entry.help += '\nIt is being downloaded now.';
+      entry.help.push('It is being downloaded now.');
     } else if (file.queue === 'queued') {
       entry.state = 'Queued';
-      entry.help += '\nIt is queued to be downloaded next.';
+      entry.help.push('It is queued to be downloaded next.');
     } else if (waiting.has(file.name)) {
       entry.state = 'Waiting for a Device';
-      entry.help += '\nNo connected device has it.';
-    } else if (folder.type === 'sendonly') entry.help += '\n' + notTaken;
+      entry.help.push('No connected device has it.');
+    } else if (folder.type === 'sendonly') entry.help.push(notTaken);
   }
   for (const file of exceptions.changed) {
     // Changed here and then elsewhere: the cluster wins.
@@ -216,7 +231,7 @@ function markExceptions(rows, directory, folder, exceptions) {
       sync: 'danger',
       role: 'danger',
       state: 'Failed',
-      help: 'It could not be synchronized:\n' + file.error,
+      help: ['It could not be synchronized:', file.error],
     });
   }
   for (const [name, trouble] of below) {
@@ -238,20 +253,22 @@ export function listDirectory({ folder, info, unscanned, directory, found }) {
     here: 'latest',
     sync: 'success',
     state: '',
-    help: 'This device has the latest version, as of the last scan.',
+    help: ['This device has the latest version, as of the last scan.'],
   };
   let note = notCompared[state] || '';
   if (['Scanning', 'Waiting to Scan'].includes(state))
-    usual.help += '\nLooking for newer changes now.';
+    usual.help.push('Looking for newer changes now.');
   if (!compared) {
     usual.sync = 'muted';
-    usual.help = unscanned
-      ? 'Not scanned yet: nothing is known about its files.'
-      : meanings[state];
+    usual.help = [
+      unscanned
+        ? 'Not scanned yet: nothing is known about its files.'
+        : meanings[state],
+    ];
   } else if (!found.exceptions.complete) {
     note = 'Very much is out of sync. Not every file below is marked yet.';
     usual.sync = 'muted';
-    usual.help = note;
+    usual.help = [note];
   }
   const rows = new Map();
   for (const file of found.files) {

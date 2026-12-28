@@ -5,6 +5,7 @@ import { runReportedSessionAction } from './core/session/createSession.mjs';
 import { dataMoves } from './core/session/connectionState.mjs';
 import { useSyncthingSession } from './core/session/useSyncthingSession.mjs';
 import {
+  directionOf,
   loadCatalog,
   resolveLocale,
   translator,
@@ -101,6 +102,7 @@ export function App() {
     const loaded = await loadCatalog({ locale: requested });
     setLocale(loaded);
     document.documentElement.lang = loaded.locale;
+    document.documentElement.dir = directionOf(loaded.locale);
     if (persist) {
       try {
         localStorage.setItem('SYN_LANG', loaded.locale);

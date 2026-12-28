@@ -58,7 +58,7 @@ export function SearchNotes({ search }) {
       {!waiting &&
         result.more > 0 &&
         t('{%count%} more are not shown.', {
-          count: result.more.toLocaleString(),
+          count: result.more,
         })}
       {!waiting &&
         result.failed.map((text) => (

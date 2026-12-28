@@ -7,6 +7,7 @@
     display: flex;
     align-items: flex-end;
     gap: 10px;
+    direction: ltr;
     color: var(--color-text-strong);
   }
 

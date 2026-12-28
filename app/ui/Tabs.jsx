@@ -1,12 +1,15 @@
+import { readingKey } from './readingKey.mjs';
+
 export function Tabs({ activeId, items, onSelect, className = '' }) {
   function handleKeyDown(event) {
     const enabled = items.filter((item) => !item.disabled);
     let index = enabled.findIndex((item) => item.id === activeId);
-    if (event.key === 'ArrowRight') index = (index + 1) % enabled.length;
-    else if (event.key === 'ArrowLeft')
+    const key = readingKey(event);
+    if (key === 'ArrowRight') index = (index + 1) % enabled.length;
+    else if (key === 'ArrowLeft')
       index = (index + enabled.length - 1) % enabled.length;
-    else if (event.key === 'Home') index = 0;
-    else if (event.key === 'End') index = enabled.length - 1;
+    else if (key === 'Home') index = 0;
+    else if (key === 'End') index = enabled.length - 1;
     else return;
     event.preventDefault();
     const next = enabled[index];

@@ -73,3 +73,14 @@
   overflow-wrap: anywhere;
   text-align: start;
 }
+
+/* The vendored styles know only one direction. A value such as a path keeps its
+   own, whatever the language around it. */
+[dir='rtl'] .text-right {
+  text-align: left;
+  unicode-bidi: plaintext;
+}
+
+[dir='rtl'] :is(input, textarea) {
+  unicode-bidi: plaintext;
+}

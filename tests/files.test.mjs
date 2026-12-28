@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ignoreMatcher } from '../app/features/files/ignorePatterns.mjs';
+import { translator } from '../app/core/locale/translate.mjs';
 import { matchPaths } from '../app/features/files/fileSearch.mjs';
 import {
   compareVersions,
   folderEntry,
   folderState,
   listDirectory,
+  sayAll,
 } from '../app/features/files/file-states.mjs';
 import {
   createFileSource,
@@ -43,11 +45,12 @@ function list(files, exceptions = {}, options = {}) {
 }
 
 const file = (name, more) => ({ name, type: FILE, size: 10, ...more });
+const said = (text) => sayAll(translator({}), [text]);
 const brief = ({ entries }) =>
   Object.fromEntries(
     entries.map((entry) => [
       entry.name,
-      [entry.here, entry.sync, entry.state].join(' ').trim(),
+      [entry.here, entry.sync, said(entry.state)].join(' ').trim(),
     ]),
   );
 
@@ -166,7 +169,7 @@ test('files in no list are up to date, and exceptions add what is missing', () =
   });
   assert.equal(listing.entries[0].name, 'sub');
   assert.match(
-    listing.entries.find(({ name }) => name === 'b.txt').help,
+    listing.entries.find(({ name }) => name === 'b.txt').help.join(' '),
     /no space/,
   );
 });

@@ -813,7 +813,10 @@ test('a failed read clears when Syncthing answers again, a failed action stays',
   );
   await session.refresh();
   assert.equal(fixture.state().error.message, 'Documents: folder path missing');
-  failures.delete('POST db/scan');
-  await session.rescan('docs');
+  await fixture.emit('FolderSummary', {
+    folder: 'docs',
+    summary: { state: 'error', errors: 0 },
+  });
+  await fixture.emit('StateChanged', { folder: 'docs', to: 'scanning' });
   assert.equal(fixture.state().error, null);
 });

@@ -55,7 +55,7 @@ export function About({ api, version, onClose }) {
       </p>
       {version.date && (
         <p class="text-center">
-          Build {version.date.slice(0, 10)}{' '}
+          {t('Build')} {version.date.slice(0, 10)}{' '}
           {Array.isArray(version.tags) ? version.tags.join(', ') : ''}
         </p>
       )}

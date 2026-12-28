@@ -14,18 +14,20 @@ export function buildAdvancedConfigSections(config) {
     { label: 'LDAP', path: 'ldap' },
     { label: 'Options', path: 'options' },
     ...config.folders.map((folder, index) => ({
-      label: 'Folder: ' + (folder.label || folder.id),
+      label: 'Folder: ',
+      name: folder.label || folder.id,
       path: 'folders.' + index,
     })),
     ...config.devices.map((device, index) => ({
-      label: 'Device: ' + (device.name || device.deviceID),
+      label: 'Device: ',
+      name: device.name || device.deviceID,
       path: 'devices.' + index,
     })),
     { label: 'Default Folder', path: 'defaults.folder' },
     { label: 'Default Device', path: 'defaults.device' },
     { label: 'Default Ignore Patterns', path: 'defaults.ignores' },
   ];
-  return sections.map(({ label, path }) => {
+  return sections.map(({ label, name = '', path }) => {
     const object = path.split('.').reduce((value, key) => value?.[key], config);
     const fields = Object.entries(object || {}).flatMap(([key, value]) => {
       if (
@@ -55,6 +57,6 @@ export function buildAdvancedConfigSections(config) {
         },
       ];
     });
-    return { label, path, fields };
+    return { label, name, path, fields };
   });
 }
