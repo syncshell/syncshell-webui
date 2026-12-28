@@ -5,7 +5,12 @@
 // lists only what is not in sync; everything else is up to date, if the folder
 // is compared at all.
 import { originalPath } from '../conflicts/conflictFilename.mjs';
-import { folderStatus, folderStatusText } from '../folders/folder-status.mjs';
+import { isWaitingForDevice } from '../../core/session/folderErrors.mjs';
+import {
+  failedItems,
+  folderStatePresentation,
+  folderStatus,
+} from '../folders/folder-status.mjs';
 
 export const ENTRY_LIMIT = 1000;
 export const LIST_LIMIT = 2000;
@@ -29,6 +34,8 @@ const meanings = {
   'Cleaning Versions': 'Removing old versions of files.',
   'Out of Sync': 'Not everything here is the latest version.',
   'Failed Items': 'Some items could not be synchronized.',
+  'Waiting for a Device':
+    'No connected device has the missing files. It goes on when one does.',
   'Local Additions': 'Receive only: changes made here are not sent.',
   'Unexpected Items': 'Only encrypted data belongs here.',
 
@@ -54,38 +61,28 @@ const notCompared = {
   Unshared: 'This folder is not shared with another device.',
 };
 
-const quiet = new Set(['Loading', 'Unknown', 'Unshared']);
-
 const countItems = (count) => (count === 1 ? '1 item' : count + ' items');
 
-/** Failed items come first, because they need the user. */
-export function folderState(folder, info) {
-  if (folder.paused) return 'Paused';
-  if (!info) return 'Loading';
-  if (info.state === 'error' || info.error) return 'Stopped';
-  if (!info.state) return 'Unknown';
-  if (failedItems(info) > 0) return 'Failed Items';
-  return folderStatusText(folderStatus(folder, info)) || 'Unknown';
-}
-
-const failedItems = (info) => Math.max(info.errors || 0, info.pullErrors || 0);
+export const folderState = (folder, info) =>
+  folderStatePresentation(folderStatus(folder, info)).label;
 
 export const isCompared = (state) => !(state in notCompared);
 
 /** The row of a whole folder in the tree. */
 export function folderEntry(folder, info, unscanned) {
   const state = folderState(folder, info);
-  const failed = state === 'Stopped' || state === 'Failed Items';
+  // While data moves, the word says so, but the mark keeps what is wrong.
+  const failed = state === 'Stopped' || failedItems(info) > 0;
   const behind = info?.needTotalItems > 0 || info?.receiveOnlyTotalItems > 0;
   let sync = 'success';
-  if (failed) sync = 'danger';
+  if (state === 'Stopped') sync = 'danger';
   else if (!isCompared(state) || unscanned) sync = 'muted';
+  else if (failed) sync = 'danger';
   else if (behind) sync = 'warning';
-  let role = failed ? 'danger' : 'warning';
-  if (quiet.has(state)) role = 'muted';
+  const { role } = folderStatePresentation(folderStatus(folder, info));
   const help = [];
   if (info && !folder.paused) {
-    if (failedItems(info))
+    if (failedItems(info) > 0)
       help.push('Failed: ' + countItems(failedItems(info)));
     if (info.needTotalItems > 0)
       help.push('Out of sync: ' + countItems(info.needTotalItems));
@@ -146,7 +143,15 @@ function troubleBelow({ failed, behind, changed }) {
 // counts for its directory. Failed wins, then out of sync, then local changes.
 function markExceptions(rows, directory, folder, exceptions) {
   const prefix = directory ? directory + '/' : '';
-  const failed = new Set(exceptions.failed.map((file) => file.path));
+  const broken = exceptions.failed.filter(
+    (file) => !isWaitingForDevice(file.error),
+  );
+  const waiting = new Set(
+    exceptions.failed
+      .filter((file) => isWaitingForDevice(file.error))
+      .map((file) => file.path),
+  );
+  const failed = new Set(broken.map((file) => file.path));
   const needed = new Set(exceptions.need.map((file) => file.name));
   const below = new Map();
 
@@ -187,6 +192,9 @@ function markExceptions(rows, directory, folder, exceptions) {
     } else if (file.queue === 'queued') {
       entry.state = 'Queued';
       entry.help += '\nIt is queued to be downloaded next.';
+    } else if (waiting.has(file.name)) {
+      entry.state = 'Waiting for a Device';
+      entry.help += '\nNo connected device has it.';
     } else if (folder.type === 'sendonly') entry.help += '\n' + notTaken;
   }
   for (const file of exceptions.changed) {
@@ -201,7 +209,7 @@ function markExceptions(rows, directory, folder, exceptions) {
     if (folder.type === 'receiveencrypted') say(entry, 'Unexpected Item');
     else say(entry, file.deleted ? 'Locally Deleted' : 'Locally Changed');
   }
-  for (const file of exceptions.failed) {
+  for (const file of broken) {
     const entry = find(file.path, 'failed');
     if (!entry) continue;
     Object.assign(entry, {

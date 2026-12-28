@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   folderStatus,
-  folderClass,
-  folderStateClass,
+  folderStatePresentation,
+  recoveryActions,
   folderStateDetails,
   syncPercentage,
   localTotal,
@@ -27,12 +27,25 @@ const idle = {
 
 test('folder state prioritizes pause, failure, pending work and local changes', () => {
   for (const [info, overrides, status] of [
-    [undefined, {}, 'unknown'],
+    [undefined, {}, 'loading'],
     [{}, {}, 'unknown'],
     [idle, {}, 'idle'],
     [{ ...idle, state: 'error' }, {}, 'stopped'],
     [{ ...idle, errors: 1 }, {}, 'faileditems'],
-    [{ ...idle, needTotalItems: 1, errors: 1 }, {}, 'outofsync'],
+    [{ ...idle, needTotalItems: 1 }, {}, 'outofsync'],
+    [{ ...idle, needTotalItems: 1, errors: 1 }, {}, 'faileditems'],
+    [{ ...idle, state: 'scanning', errors: 1 }, {}, 'faileditems'],
+    [{ ...idle, state: 'syncing', errors: 1 }, {}, 'syncing'],
+    [
+      { ...idle, needTotalItems: 2, errors: 2, waitingItems: 2 },
+      {},
+      'device-waiting',
+    ],
+    [
+      { ...idle, needTotalItems: 2, errors: 2, waitingItems: 1 },
+      {},
+      'faileditems',
+    ],
     [idle, { devices: [] }, 'unshared'],
     [
       { ...idle, receiveOnlyTotalItems: 1 },
@@ -64,24 +77,39 @@ test('folder state prioritizes pause, failure, pending work and local changes', 
   }
 });
 
-test('status colors distinguish progress, warnings, failures and unknown state', () => {
-  for (const [status, card, summary] of [
-    ['idle', 'success', 'success'],
-    ['localadditions', 'success', 'warning'],
-    ['paused', 'default', 'default'],
-    ['scanning', 'primary', 'warning'],
-    ['syncing', 'primary', 'warning'],
-    ['outofsync', 'danger', 'warning'],
-    ['faileditems', 'danger', 'danger'],
-    ['stopped', 'danger', 'danger'],
-    ['localunencrypted', 'danger', 'danger'],
-    ['unshared', 'warning', 'warning'],
-    ['scan-waiting', 'warning', 'warning'],
-    ['unknown', 'info', 'info'],
-  ]) {
-    assert.equal(folderClass(status), card);
-    assert.equal(folderStateClass(status), summary);
-  }
+test('states have the colors that all Syncshell programs share', () => {
+  const roles = {
+    success: ['idle'],
+    danger: ['faileditems', 'stopped'],
+    muted: ['loading', 'unknown', 'unshared'],
+    warning: [
+      'paused',
+      'syncing',
+      'scanning',
+      'device-waiting',
+      'outofsync',
+      'localadditions',
+      'localunencrypted',
+    ],
+  };
+  for (const [role, states] of Object.entries(roles))
+    for (const state of states)
+      assert.equal(folderStatePresentation(state).role, role, state);
+  assert.equal(folderStatePresentation('new in Syncthing').label, 'Unknown');
+});
+
+test('a failed item takes no way out away', () => {
+  const need = { ...idle, needTotalItems: 1, errors: 1 };
+  const local = { ...idle, receiveOnlyTotalItems: 1 };
+  const actions = (type, info, more) =>
+    recoveryActions({ ...folder, type, ...more }, info);
+  assert.deepEqual(actions('sendonly', need), ['override']);
+  assert.deepEqual(actions('sendonly', idle), []);
+  assert.deepEqual(actions('sendreceive', need), []);
+  assert.deepEqual(actions('receiveonly', local), ['revert']);
+  assert.deepEqual(actions('receiveonly', { ...local, errors: 1 }), ['revert']);
+  assert.deepEqual(actions('receiveonly', { ...local, state: 'syncing' }), []);
+  assert.deepEqual(actions('receiveonly', local, { paused: true }), []);
 });
 
 test('details and progress expose incomplete and zero-byte states', () => {

@@ -14,10 +14,11 @@ import {
   folderFieldHelp,
 } from './FolderDefinitionRow.jsx';
 import {
-  folderStateClass,
+  folderStatePresentation,
   folderStateDetails,
   folderTypes,
   pullOrders,
+  roleClass,
   scanRemaining,
 } from './folder-status.mjs';
 
@@ -57,7 +58,7 @@ export function FolderDetails({
                 <th>
                   <Tooltip
                     icon="dot"
-                    iconClass={`text-${folderStateClass(status)}`}
+                    iconClass={roleClass(folderStatePresentation(status).role)}
                     label="Global/local State"
                     prefix={label}
                     text={folderFieldHelp['Global/local State'].help}

@@ -1,7 +1,7 @@
 import { unitPrefixed } from '../../../client/format.mjs';
 import { Icon } from '../../ui/Icon.jsx';
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
-import { folderClass, folderStatusIcon } from './folder-status.mjs';
+import { folderStatePresentation, roleClass } from './folder-status.mjs';
 
 export function FolderHeader({
   folder,
@@ -13,6 +13,7 @@ export function FolderHeader({
   onToggle,
 }) {
   const { t } = useLocale();
+  const { icon, role } = folderStatePresentation(status);
   return (
     <button class="btn panel-heading" aria-expanded={open} onClick={onToggle}>
       {['scanning', 'syncing'].includes(status) && percent !== undefined && (
@@ -31,16 +32,12 @@ export function FolderHeader({
             class="icon-fixed"
           />
         </span>
-        <span class={`panel-status pull-right text-${folderClass(status)}`}>
+        <span class={`panel-status pull-right ${roleClass(role)}`}>
           <span class="hidden-xs">{t(label)}</span>
           {status === 'scanning' && percent !== undefined && ` (${percent}%)`}
           {status === 'syncing' &&
             ` (${percent}%, ${unitPrefixed(info.needBytes, true)}B)`}
-          <Icon
-            name={folderStatusIcon(status)}
-            class="visible-xs icon-fixed"
-            label={t(label)}
-          />
+          <Icon name={icon} class="visible-xs icon-fixed" label={t(label)} />
         </span>
         <span class="panel-title-text" title={folder.label || folder.id}>
           {folder.label || folder.id}

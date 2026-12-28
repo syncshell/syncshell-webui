@@ -704,3 +704,38 @@ test('failed commands reject, leave state unchanged, and expire authentication',
   assert.equal(fixture.state().error, null);
   assert.equal(fixture.authExpirations(), 1);
 });
+
+test('errors that only wait for a device are told from failures', async (t) => {
+  const fixture = await createSessionFixture(t);
+  const missing =
+    'syncing: no connected device has the required version of this file';
+  fixture.responses['folder/errors'] = {
+    errors: [
+      { path: 'a', error: missing },
+      { path: 'b', error: 'syncing: disk full' },
+    ],
+  };
+  const summary = (errors) =>
+    fixture.emit('FolderSummary', {
+      folder: 'docs',
+      summary: { state: 'idle', errors },
+    });
+  let state = await summary(2);
+  assert.equal(state.model.docs.waitingItems, 1);
+  state = await summary(2);
+  assert.equal(state.model.docs.waitingItems, 1);
+  assert.equal(fixture.callsFor('folder/errors').length, 1);
+
+  state = await fixture.emit('FolderErrors', {
+    folder: 'docs',
+    errors: [{ path: 'a', error: missing }],
+  });
+  assert.deepEqual(state.model.docs, {
+    state: 'idle',
+    errors: 1,
+    waitingItems: 1,
+  });
+  state = await summary(0);
+  assert.equal(state.model.docs.waitingItems, undefined);
+  assert.equal(fixture.callsFor('folder/errors').length, 1);
+});

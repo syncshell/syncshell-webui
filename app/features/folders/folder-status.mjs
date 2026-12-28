@@ -1,145 +1,91 @@
 // Copyright (C) 2014 The Syncthing Authors.
 // SPDX-License-Identifier: MPL-2.0
 
-const fallbackPresentation = {
-  cardTone: 'info',
-  summaryTone: 'info',
-};
-
-export const folderStatusPresentation = {
-  'clean-waiting': {
-    label: 'Waiting to Clean',
+// The words, their order and colors are those that all Syncshell programs share.
+export const folderStates = {
+  loading: { label: 'Loading', icon: 'hourglass', role: 'muted' },
+  paused: { label: 'Paused', icon: 'pause', role: 'warning' },
+  stopped: { label: 'Stopped', icon: 'stop', role: 'danger' },
+  unknown: { label: 'Unknown', icon: 'help', role: 'muted' },
+  syncing: { label: 'Syncing', icon: 'refresh', role: 'warning' },
+  faileditems: { label: 'Failed Items', icon: 'circle-alert', role: 'danger' },
+  'device-waiting': {
+    label: 'Waiting for a Device',
     icon: 'hourglass',
-    cardTone: 'warning',
-    summaryTone: 'warning',
-  },
-  cleaning: {
-    label: 'Cleaning Versions',
-    icon: 'recycle',
-    cardTone: 'primary',
-    summaryTone: 'warning',
-  },
-  error: { cardTone: 'danger', summaryTone: 'danger' },
-  faileditems: {
-    label: 'Failed Items',
-    icon: 'circle-alert',
-    cardTone: 'danger',
-    summaryTone: 'danger',
-  },
-  idle: {
-    label: 'Up to Date',
-    icon: 'check',
-    cardTone: 'success',
-    summaryTone: 'success',
-  },
-  localadditions: {
-    label: 'Local Additions',
-    icon: 'check',
-    cardTone: 'success',
-    summaryTone: 'warning',
-  },
-  localunencrypted: {
-    label: 'Unexpected Items',
-    icon: 'circle-alert',
-    cardTone: 'danger',
-    summaryTone: 'danger',
-  },
-  outofsync: {
-    label: 'Out of Sync',
-    icon: 'circle-alert',
-    cardTone: 'danger',
-    summaryTone: 'warning',
-  },
-  paused: {
-    label: 'Paused',
-    icon: 'pause',
-    cardTone: 'default',
-    summaryTone: 'default',
-  },
-  'scan-waiting': {
-    label: 'Waiting to Scan',
-    icon: 'hourglass',
-    cardTone: 'warning',
-    summaryTone: 'warning',
-  },
-  scanning: {
-    label: 'Scanning',
-    icon: 'search',
-    cardTone: 'primary',
-    summaryTone: 'warning',
-  },
-  starting: {
-    label: 'Starting',
-    icon: 'hourglass',
-    cardTone: 'primary',
-    summaryTone: 'warning',
-  },
-  stopped: {
-    label: 'Stopped',
-    icon: 'stop',
-    cardTone: 'danger',
-    summaryTone: 'danger',
-  },
-  'sync-preparing': {
-    label: 'Preparing to Sync',
-    icon: 'hourglass',
-    cardTone: 'primary',
-    summaryTone: 'warning',
+    role: 'warning',
   },
   'sync-waiting': {
     label: 'Waiting to Sync',
     icon: 'hourglass',
-    cardTone: 'warning',
-    summaryTone: 'warning',
+    role: 'warning',
   },
-  syncing: {
-    label: 'Syncing',
-    icon: 'refresh',
-    cardTone: 'primary',
-    summaryTone: 'warning',
+  'sync-preparing': {
+    label: 'Preparing to Sync',
+    icon: 'hourglass',
+    role: 'warning',
   },
-  unknown: {
-    label: 'Unknown',
-    icon: 'help',
-    cardTone: 'info',
-    summaryTone: 'info',
+  'scan-waiting': {
+    label: 'Waiting to Scan',
+    icon: 'hourglass',
+    role: 'warning',
   },
-  unshared: {
-    label: 'Unshared',
-    icon: 'unlink',
-    cardTone: 'warning',
-    summaryTone: 'warning',
+  scanning: { label: 'Scanning', icon: 'search', role: 'warning' },
+  'clean-waiting': {
+    label: 'Waiting to Clean',
+    icon: 'hourglass',
+    role: 'warning',
   },
+  cleaning: { label: 'Cleaning Versions', icon: 'recycle', role: 'warning' },
+  starting: { label: 'Starting', icon: 'hourglass', role: 'warning' },
+  outofsync: { label: 'Out of Sync', icon: 'circle-alert', role: 'warning' },
+  localadditions: {
+    label: 'Local Additions',
+    icon: 'circle-alert',
+    role: 'warning',
+  },
+  localunencrypted: {
+    label: 'Unexpected Items',
+    icon: 'circle-alert',
+    role: 'warning',
+  },
+  unshared: { label: 'Unshared', icon: 'unlink', role: 'muted' },
+  idle: { label: 'Up to Date', icon: 'check', role: 'success' },
 };
 
-function presentation(status) {
-  return folderStatusPresentation[status] || fallbackPresentation;
-}
+/** Files that someone has to look at, without those that wait for a device. */
+export const failedItems = (info) =>
+  Math.max(info?.errors || 0, info?.pullErrors || 0) -
+  (info?.waitingItems || 0);
+
+const hasLocalChanges = (folder, info) =>
+  ['receiveonly', 'receiveencrypted'].includes(folder.type) &&
+  info?.receiveOnlyTotalItems > 0;
 
 export function folderStatus(folder, info) {
   if (folder.paused) return 'paused';
-  if (!info?.state) return 'unknown';
-  const state = String(info.state);
-  if (state === 'error') return 'stopped';
-  if (state !== 'idle') return state;
+  if (!info) return 'loading';
+  if (info.state === 'error' || info.error) return 'stopped';
+  if (!info.state) return 'unknown';
+  // One unreadable file must not hide a whole download.
+  if (info.state === 'syncing') return 'syncing';
+  if (failedItems(info) > 0) return 'faileditems';
+  if (info.waitingItems > 0) return 'device-waiting';
+  if (info.state !== 'idle') return String(info.state);
   if (info.needTotalItems > 0) return 'outofsync';
-  if (info.errors !== 0) return 'faileditems';
-  if (
-    ['receiveonly', 'receiveencrypted'].includes(folder.type) &&
-    info.receiveOnlyTotalItems > 0
-  ) {
+  if (hasLocalChanges(folder, info))
     return folder.type === 'receiveonly'
       ? 'localadditions'
       : 'localunencrypted';
-  }
   if (folder.devices.length <= 1) return 'unshared';
-  return state;
+  return 'idle';
 }
 
-export const folderClass = (status) => presentation(status).cardTone;
-export const folderStateClass = (status) => presentation(status).summaryTone;
-export const folderStatusIcon = (status) => presentation(status).icon;
-export const folderStatusText = (status) => presentation(status).label;
+export const folderStatePresentation = (status) =>
+  folderStates[status] || folderStates.unknown;
+
+/** The theme's yellow, as in every Syncshell program; .text-warning is another. */
+export const roleClass = (role) =>
+  role === 'warning' ? 'status-warning' : 'text-' + role;
 
 export function folderStateDetails(folder, info) {
   return !!(
@@ -152,19 +98,17 @@ export function folderStateDetails(folder, info) {
   );
 }
 
-export function recoveryActions(folder, info = {}, status) {
-  const actions = [];
-  if (folder.type === 'sendonly' && status === 'outofsync') {
-    actions.push('override');
-  }
+export function recoveryActions(folder, info) {
+  if (folder.paused || info?.state !== 'idle') return [];
+  if (folder.type === 'sendonly' && info.needTotalItems > 0)
+    return ['override'];
+  const alone = !info.needTotalItems && !info.errors;
   if (
-    ['receiveonly', 'receiveencrypted'].includes(folder.type) &&
-    info.receiveOnlyTotalItems > 0 &&
-    ['outofsync', 'faileditems', 'localadditions'].includes(status)
-  ) {
-    actions.push('revert');
-  }
-  return actions;
+    hasLocalChanges(folder, info) &&
+    !(alone && folder.type === 'receiveencrypted')
+  )
+    return ['revert'];
+  return [];
 }
 
 export function progressPercentage(current, total) {

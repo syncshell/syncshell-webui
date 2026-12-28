@@ -5,7 +5,12 @@ import { completionTotal, connectionRates } from './connectionState.mjs';
 import { createEventStream as defaultEventStream } from './createEventStream.mjs';
 import { cloneConfig } from '../config/configValues.mjs';
 import { applyEdits, configRequests } from '../config/configChanges.mjs';
-import { createInitialState, reduceDaemonEvent } from './sessionState.mjs';
+import {
+  createInitialState,
+  reduceDaemonEvent,
+  withErrors,
+  withSummary,
+} from './sessionState.mjs';
 
 export async function runReportedSessionAction(action, reportError) {
   try {
@@ -135,13 +140,22 @@ export function createSession(
     });
   }
 
+  // Only their texts tell whether a file failed or waits for a device.
+  async function refreshFolderErrors(folder) {
+    const model = state.model[folder];
+    if (!(model?.errors > 0) || model.waitingItems !== undefined) return;
+    const answer = await read('folder/errors', { folder });
+    update(withErrors(state, folder, answer?.errors || []));
+  }
+
   async function refreshFolderModels(config) {
     await Promise.all(
       config.folders
         .filter((folder) => !folder.paused)
         .map(async (folder) => {
           const model = await read('db/status', { folder: folder.id });
-          update({ ...state, model: { ...state.model, [folder.id]: model } });
+          update(withSummary(state, folder.id, model));
+          await refreshFolderErrors(folder.id);
         }),
     );
     await Promise.all(
@@ -293,6 +307,9 @@ export function createSession(
             update({ ...state, configInSync: value.configInSync }),
           )
           .catch(fail);
+        break;
+      case 'FolderSummary':
+        refreshFolderErrors(event.data.folder).catch(fail);
         break;
       case 'LocalIndexUpdated':
         refreshFolderStats().catch(fail);

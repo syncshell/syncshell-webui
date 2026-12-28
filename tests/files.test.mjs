@@ -56,7 +56,8 @@ test('a folder state says what needs the user first', () => {
     [{}, undefined, 'Loading'],
     [{}, {}, 'Unknown'],
     [{}, { ...idle, state: 'error' }, 'Stopped'],
-    [{}, { ...idle, state: 'syncing', pullErrors: 1 }, 'Failed Items'],
+    [{}, { ...idle, state: 'scanning', pullErrors: 1 }, 'Failed Items'],
+    [{}, { ...idle, errors: 1, waitingItems: 1 }, 'Waiting for a Device'],
     [{}, { ...idle, state: 'syncing' }, 'Syncing'],
     [{}, { ...idle, needTotalItems: 2 }, 'Out of Sync'],
     [
@@ -92,6 +93,41 @@ test('a folder row never looks better than what is known', () => {
     row({}, { ...idle, needTotalItems: 1, errors: 1 }),
     'another danger Failed Items',
   );
+  assert.equal(
+    row({}, { ...idle, state: 'syncing', needTotalItems: 1, errors: 1 }),
+    'another danger Syncing',
+  );
+  assert.equal(
+    row({}, { ...idle, needTotalItems: 1, errors: 1, waitingItems: 1 }),
+    'another warning Waiting for a Device',
+  );
+});
+
+test('a file that no device can send now has not failed', () => {
+  const exceptions = {
+    need: [
+      file('a.txt', { queue: 'rest' }),
+      file('sub/b.txt', { queue: 'rest' }),
+      file('c.txt', { queue: 'rest' }),
+    ],
+    failed: [
+      {
+        path: 'a.txt',
+        error:
+          'syncing: no connected device has the required version of this file',
+      },
+      {
+        path: 'sub/b.txt',
+        error: 'syncing: finishing: pull: connection closed',
+      },
+      { path: 'c.txt', error: 'syncing: connection closed the door' },
+    ],
+  };
+  assert.deepEqual(brief(list([], exceptions)), {
+    sub: 'nothing warning 1 item out of sync',
+    'a.txt': 'another warning Waiting for a Device',
+    'c.txt': 'another danger Failed',
+  });
 });
 
 test('files in no list are up to date, and exceptions add what is missing', () => {

@@ -97,10 +97,6 @@
     transform: rotate(90deg);
   }
 
-  .file-role-warning {
-    color: var(--color-warning);
-  }
-
   .file-mark {
     display: inline-block;
     width: 10px;

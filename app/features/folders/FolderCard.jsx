@@ -6,7 +6,7 @@ import { FolderHeader } from './FolderHeader.jsx';
 import { FolderItemsDialog } from './FolderItemsDialog.jsx';
 import {
   folderStatus,
-  folderStatusText,
+  folderStatePresentation,
   progressPercentage,
   syncPercentage,
 } from './folder-status.mjs';
@@ -27,7 +27,7 @@ export function FolderCard({
   const [scanning, setScanning] = useState(false);
   const [itemsKind, setItemsKind] = useState('');
   const status = folderStatus(folder, info);
-  const label = folderStatusText(status);
+  const { label } = folderStatePresentation(status);
   const percent =
     status === 'syncing'
       ? syncPercentage(info)
@@ -77,7 +77,6 @@ export function FolderCard({
               info={info}
               scanning={scanning}
               state={state}
-              status={status}
               onAction={onAction}
               onPause={togglePause}
               onScan={scan}

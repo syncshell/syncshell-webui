@@ -10,7 +10,6 @@ export function FolderActions({
   info,
   scanning,
   state,
-  status,
   onAction,
   onPause,
   onScan,
@@ -18,7 +17,7 @@ export function FolderActions({
   const { t } = useLocale();
   return (
     <div class="panel-footer action-row">
-      {recoveryActions(folder, info, status).map((type) => (
+      {recoveryActions(folder, info).map((type) => (
         <button
           key={type}
           class="btn btn-danger btn-sm"
@@ -82,15 +81,7 @@ export function FolderActions({
       <button
         class="btn btn-sm btn-default"
         disabled={
-          scanning ||
-          ![
-            'idle',
-            'stopped',
-            'unshared',
-            'outofsync',
-            'faileditems',
-            'localadditions',
-          ].includes(status)
+          scanning || folder.paused || !['idle', 'error'].includes(info?.state)
         }
         onClick={onScan}
       >

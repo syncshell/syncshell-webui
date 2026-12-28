@@ -1,4 +1,5 @@
 import { completionTotal } from './connectionState.mjs';
+import { countWaiting } from './folderErrors.mjs';
 import { endedTransfers, transferProgress } from './transferState.mjs';
 
 export function createInitialState() {
@@ -30,14 +31,39 @@ export function createInitialState() {
   };
 }
 
+/** A summary has the number of errors, but not what they are about. */
+export function withSummary(state, folder, summary) {
+  const { errors, waitingItems } = state.model[folder] || {};
+  const known = waitingItems !== undefined && errors === summary?.errors;
+  return {
+    ...state,
+    model: {
+      ...state.model,
+      [folder]: known ? { ...summary, waitingItems } : summary,
+    },
+  };
+}
+
+export function withErrors(state, folder, errors) {
+  if (!state.model[folder]) return state;
+  return {
+    ...state,
+    model: {
+      ...state.model,
+      [folder]: {
+        ...state.model[folder],
+        errors: errors.length,
+        waitingItems: countWaiting(errors),
+      },
+    },
+  };
+}
+
 export function reduceFolderEvent(state, event) {
   const data = event.data;
   switch (event.type) {
     case 'FolderSummary':
-      return {
-        ...state,
-        model: { ...state.model, [data.folder]: data.summary },
-      };
+      return withSummary(state, data.folder, data.summary);
     case 'StateChanged': {
       if (!state.model[data.folder]) return state;
       const scanProgress = { ...state.scanProgress };
@@ -56,17 +82,7 @@ export function reduceFolderEvent(state, event) {
       };
     }
     case 'FolderErrors':
-      if (!state.model[data.folder]) return state;
-      return {
-        ...state,
-        model: {
-          ...state.model,
-          [data.folder]: {
-            ...state.model[data.folder],
-            errors: data.errors.length,
-          },
-        },
-      };
+      return withErrors(state, data.folder, data.errors);
     case 'FolderScanProgress':
       return {
         ...state,

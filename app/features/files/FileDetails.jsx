@@ -73,10 +73,9 @@ export function FileDetails({ source, view, path, entry, level }) {
     .map(({ id }) => nameOf(devices, id))
     .filter((name, index, all) => name && all.indexOf(name) === index);
   // Both versions are known here, which says more than the first line.
-  const help =
-    entry.state === 'Out of Sync'
-      ? entry.help.split('\n').slice(1).join('\n')
-      : entry.help;
+  const help = ['Out of Sync', 'Waiting for a Device'].includes(entry.state)
+    ? entry.help.split('\n').slice(1).join('\n')
+    : entry.help;
   return (
     <div class="file-details" style={{ '--file-level': level }}>
       {entry.state && help && <p class="file-help">{t(help)}</p>}
@@ -92,7 +91,7 @@ export function FileDetails({ source, view, path, entry, level }) {
         />
         <Icon
           name={versions.same ? 'equal' : 'not-equal'}
-          class={versions.same ? 'text-success' : 'file-role-warning'}
+          class={versions.same ? 'text-success' : 'status-warning'}
           label={t(versions.same ? 'the same' : 'different')}
         />
         <Version

@@ -4,3 +4,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.status-warning {
+  color: var(--color-warning);
+}

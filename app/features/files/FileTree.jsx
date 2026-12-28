@@ -11,6 +11,7 @@ import {
   folderRevision,
 } from './fileSource.mjs';
 import { folderEntry, listDirectory } from './file-states.mjs';
+import { roleClass } from '../folders/folder-status.mjs';
 import { moveInTree } from './treeKeys.mjs';
 import './FileTree.css';
 
@@ -28,10 +29,6 @@ const legend = [
     label: 'Not compared: ignored, paused or not shared',
   },
 ];
-
-// The theme's yellow, as in every Syncshell program; .text-warning is another.
-const roleClass = (role) =>
-  role === 'warning' ? 'file-role-warning' : 'text-' + role;
 
 // The color says whether it is in sync, the shape what is on this device.
 const Mark = ({ here, sync }) => (
