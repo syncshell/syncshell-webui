@@ -235,22 +235,15 @@ function FolderItem({ source, view, first }) {
 }
 
 function SearchHits({ source, views, hits }) {
-  return hits.map(({ folder, path }, index) => {
+  return hits.map(({ folder, path, entry }, index) => {
     const view = views.find((one) => one.folder.id === folder);
     if (!view) return null;
-    const at = path.lastIndexOf('/');
-    const entry = {
-      name: path.slice(at + 1),
-      where: [view.folder.label || folder, path.slice(0, Math.max(0, at))]
-        .filter(Boolean)
-        .join('/'),
-      state: '',
-    };
     return (
       <TreeItem
         key={folder + '/' + path}
         entry={entry}
         level={1}
+        progress={view.progress?.[path]}
         first={!index}
       >
         <FileDetails
@@ -271,7 +264,7 @@ export function FileTree({ api, state, active, onAction }) {
   const tree = useRef();
   const [text, setText] = useState('');
   const views = useFolderViews(state, active && state.online);
-  const search = useFileSearch(api, views, text);
+  const search = useFileSearch(api, source, views, text);
   // Tab enters the tree at the item that had the focus last.
   function keepFocus(event) {
     const item = event.target.closest('.file-item');

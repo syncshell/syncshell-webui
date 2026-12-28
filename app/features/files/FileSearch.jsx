@@ -5,8 +5,8 @@ import { createFileSearch, LARGE_FOLDER } from './fileSearch.mjs';
 const nameOf = (folder) => folder.label || folder.id;
 
 /** Reads names only once somebody searches, and a moment after the last key. */
-export function useFileSearch(api, views, text) {
-  const [search] = useState(() => createFileSearch(api));
+export function useFileSearch(api, source, views, text) {
+  const [search] = useState(() => createFileSearch(api, source));
   const [result, setResult] = useState(null);
   const [withLarge, setWithLarge] = useState(false);
   const query = text.trim();

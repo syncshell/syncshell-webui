@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ignoreMatcher } from '../app/features/files/ignorePatterns.mjs';
 import { translator } from '../app/core/locale/translate.mjs';
-import { matchPaths } from '../app/features/files/fileSearch.mjs';
+import {
+  createFileSearch,
+  matchPaths,
+} from '../app/features/files/fileSearch.mjs';
 import {
   compareVersions,
   folderEntry,
@@ -390,9 +393,10 @@ test('changes during a slow read lead to one more, after a pause', async (t) => 
 });
 
 test('a search finds all words, names before paths and short before long', () => {
+  const files = (...paths) => paths.map((path) => ({ path, size: 1 }));
   const lists = [
-    { folder: 'a', files: ['Trip/Report 2026.pdf', 'report/x.txt', 'b.txt'] },
-    { folder: 'b', files: ['report.md'] },
+    { folder: 'a', files: files('Trip/Report 2026.pdf', 'report/x.txt', 'b') },
+    { folder: 'b', files: files('report.md') },
   ];
   const found = (text) => matchPaths(lists, text).hits.map(({ path }) => path);
   assert.deepEqual(found('REPORT'), [
@@ -402,6 +406,53 @@ test('a search finds all words, names before paths and short before long', () =>
   ]);
   assert.deepEqual(found('pdf trip'), ['Trip/Report 2026.pdf']);
   assert.deepEqual(found('nothing'), []);
-  const many = [{ folder: 'a', files: Array.from({ length: 130 }, () => 'x') }];
+  const many = [{ folder: 'a', files: files(...Array(130).fill('x')) }];
   assert.equal(matchPaths(many, 'x').more, 30);
+});
+
+test('a hit has the size and the state that the tree shows', async () => {
+  const answers = {
+    'db/browse': [
+      {
+        name: 'Letters',
+        type: 'FILE_INFO_TYPE_DIRECTORY',
+        children: [
+          { name: 'bank.odt', type: 'FILE_INFO_TYPE_FILE', size: 10 },
+          { name: 'bank old.odt', type: 'FILE_INFO_TYPE_FILE', size: 20 },
+          { name: 'bank.log', type: 'FILE_INFO_TYPE_FILE', size: 30 },
+        ],
+      },
+    ],
+    'db/need': {
+      rest: [
+        {
+          name: 'Letters/bank.odt',
+          type: 'FILE_INFO_TYPE_FILE',
+          size: 11,
+        },
+      ],
+    },
+    'db/ignores': { expanded: ['*.log', '**/*.log'] },
+  };
+  const api = { get: async (path) => answers[path] };
+  const view = {
+    folder: {
+      id: 'a',
+      label: 'Docs',
+      type: 'sendreceive',
+      devices: [{ deviceID: 'A' }, { deviceID: 'B' }],
+    },
+    info: { state: 'idle', needTotalItems: 1, globalFiles: 3 },
+    revision: '1',
+  };
+  const search = createFileSearch(api, createFileSource(api));
+  const { hits } = await search([view], 'bank');
+  assert.deepEqual(
+    hits.map(({ entry }) => [entry.name, entry.where, entry.size, entry.state]),
+    [
+      ['bank.log', 'Docs/Letters', 30, 'Ignored'],
+      ['bank.odt', 'Docs/Letters', 11, 'Out of Sync'],
+      ['bank old.odt', 'Docs/Letters', 20, ''],
+    ],
+  );
 });

@@ -6,7 +6,11 @@ import { LIST_LIMIT, folderState, isCompared } from './file-states.mjs';
 
 const EXCEPTIONS_AGE = 10000;
 
-const nothingWrong = { need: [], changed: [], failed: [], complete: true };
+/** What a folder answers when nothing in it is special. */
+export const nothingSpecial = {
+  exceptions: { need: [], changed: [], failed: [], complete: true },
+  ignored: () => false,
+};
 
 /** Changes whenever a folder may list other files or other states. */
 export function folderRevision(folder, info, unscanned) {
@@ -83,18 +87,22 @@ export function createFileSource(api) {
     return answer;
   }
 
+  /** Which files of a folder are not as usual. */
+  async function marks({ folder, info, unscanned, revision }) {
+    const compared = isCompared(folderState(folder, info)) && !unscanned;
+    return compared ? exceptions(folder, info, revision) : nothingSpecial;
+  }
+
   return {
-    async list({ folder, info, unscanned, revision }, directory) {
-      const compared = isCompared(folderState(folder, info)) && !unscanned;
-      if (folder.paused)
-        return { files: [], exceptions: nothingWrong, ignored: () => false };
+    marks,
+    async list(view, directory) {
+      const { folder } = view;
+      if (folder.paused) return { files: [], ...nothingSpecial };
       const [files, special] = await Promise.all([
         api.get('db/browse', {
           query: { folder: folder.id, prefix: directory, levels: 0 },
         }),
-        compared
-          ? exceptions(folder, info, revision)
-          : { exceptions: nothingWrong, ignored: () => false },
+        marks(view),
       ]);
       return { files: files || [], ...special };
     },
