@@ -36,6 +36,14 @@ utilities and `sha256sum`. On other platforms, copy `gui/syncshell-modern/` into
 the reported GUI override directory, then select the theme using the same
 procedure.
 
+## Language
+
+The Web UI follows the browser's preferred language and ships English,
+Simplified Chinese (`zh-CN`) and Traditional Chinese (`zh-TW`) catalogs. Pick a
+language from the globe menu in the navigation bar, or add `?lang=zh-CN` to the
+GUI URL. The choice is remembered in local storage (`SYN_LANG`); a missing
+catalog falls back to English.
+
 ## Develop
 
 ```sh

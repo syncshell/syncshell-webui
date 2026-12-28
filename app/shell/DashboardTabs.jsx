@@ -18,7 +18,7 @@ export function DashboardTabs({ activeTab, onSelect }) {
     label: (
       <>
         {t(label)}
-        {id === 'conflicts' ? ' (beta)' : ''}
+        {id === 'conflicts' ? ' ' + t('(beta)') : ''}
         {id === 'notifications' && (
           <span class="notification-indicator">
             <Icon

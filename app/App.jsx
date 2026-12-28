@@ -4,7 +4,11 @@ import { createSyncthingApi } from './core/http/syncthingApi.mjs';
 import { runReportedSessionAction } from './core/session/createSession.mjs';
 import { dataMoves } from './core/session/connectionState.mjs';
 import { useSyncthingSession } from './core/session/useSyncthingSession.mjs';
-import { loadEnglishCatalog, translator } from './core/locale/translate.mjs';
+import {
+  loadCatalog,
+  resolveLocale,
+  translator,
+} from './core/locale/translate.mjs';
 import { groupAndSortItems } from '../client/grouping.mjs';
 import { deviceName } from './features/devices/device-status.mjs';
 import { UsageReport } from './features/reports/UsageReport.jsx';
@@ -33,7 +37,7 @@ export function App() {
     active: authenticated,
     onAuthExpired: () => location.reload(),
   });
-  const [locale, setLocale] = useState({ t: translator({}) });
+  const [locale, setLocale] = useState({ t: translator({}), locale: 'en' });
   const [activeTab, setActiveTab] = useState('files');
   const [action, setAction] = useState(null);
   const [usesMetricRates, setUsesMetricRates] = useState(false);
@@ -84,21 +88,55 @@ export function App() {
     );
     if (device) openAction({ type: 'edit-device', device });
   }, [openAction, state.ready, state.config.devices]);
+  const applyLocale = useCallback(async (requested, persist = false) => {
+    const loaded = await loadCatalog({ locale: requested });
+    setLocale(loaded);
+    document.documentElement.lang = loaded.locale;
+    if (persist) {
+      try {
+        localStorage.setItem('SYN_LANG', loaded.locale);
+      } catch {
+        // Storage can be unavailable in restricted browser contexts.
+      }
+    }
+  }, []);
+  const changeLocale = useCallback(
+    (requested) => {
+      applyLocale(requested, true).catch((error) => session.reportError(error));
+    },
+    [applyLocale, session],
+  );
   useEffect(() => {
-    loadEnglishCatalog()
-      .then(setLocale)
-      .catch((error) => session.reportError(error));
+    const query = new URLSearchParams(location.search).get('lang');
+    let saved = '';
+    try {
+      saved = localStorage.getItem('SYN_LANG') || '';
+    } catch {
+      // Storage can be unavailable in restricted browser contexts.
+    }
+    const languages =
+      navigator.languages && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language];
+    const requested = resolveLocale({
+      search: location.search,
+      saved,
+      languages,
+    });
+    applyLocale(requested, Boolean(query)).catch((error) =>
+      session.reportError(error),
+    );
     try {
       setUsesMetricRates(localStorage.getItem('metricRates') === 'true');
     } catch {
       // Storage can be unavailable in restricted browser contexts.
     }
-  }, [session]);
+  }, [applyLocale, session]);
   useEffect(() => {
     document.title = name + ' | Syncshell';
   }, [name]);
   return (
-    <LocaleContext.Provider value={locale}>
+    <LocaleContext.Provider value={{ ...locale, changeLocale }}>
       <MainNavigation
         api={api}
         authenticated={authenticated}
