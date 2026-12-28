@@ -40,7 +40,11 @@ export function RemoteNeededFiles({ api, folder, device, state, single }) {
   const [files, setFiles] = useState([]);
   const [error, setError] = useState('');
   const completion = state.completion[device.deviceID]?.folders?.[folder.id];
-  const revision = completion?.needItems + ':' + completion?.needBytes;
+  const revision = [
+    completion?.needItems,
+    completion?.needDeletes,
+    completion?.needBytes,
+  ].join(':');
   useEffect(() => {
     const controller = new AbortController();
     loadRemoteNeededFiles(
@@ -105,7 +109,10 @@ export function RemoteNeededFiles({ api, folder, device, state, single }) {
         <Pagination
           page={page}
           perpage={perpage}
-          total={completion?.needItems || files.length}
+          total={
+            (completion?.needItems || 0) + (completion?.needDeletes || 0) ||
+            files.length
+          }
           onPage={setPage}
           onSize={setPerpage}
         />

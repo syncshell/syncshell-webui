@@ -19,7 +19,7 @@ import { DeviceEditor } from '../features/devices/DeviceEditor.jsx';
  *   | {type: 'restart' | 'shutdown' | 'upgrade'}
  *   | {type: 'add-device' | 'edit-device', device: object}
  *   | {type: 'add-folder' | 'edit-folder', folder: object}
- *   | {type: 'override' | 'revert', folder: object}
+ *   | {type: 'override' | 'revert' | 'delete-unexpected', folder: object}
  *   | {type: 'versions', folder: object}
  *   | {type: 'identification' | 'remote-needed', device: object}
  *   | {type: 'listeners' | 'discovery'}
@@ -78,6 +78,7 @@ export function DialogHost({ action, state, api, session, onClose }) {
       );
     case 'override':
     case 'revert':
+    case 'delete-unexpected':
       return (
         <ConfirmManagementAction
           action={action}

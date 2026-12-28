@@ -8,6 +8,7 @@ export function createInitialState() {
     loaded: false,
     ready: false,
     error: null,
+    errorPasses: false,
     config: { folders: [], devices: [], options: {}, gui: {} },
     system: {},
     version: {},
@@ -28,6 +29,35 @@ export function createInitialState() {
     downloadProgress: {},
     itemsRevision: {},
     upgradeInfo: null,
+  };
+}
+
+/**
+ * Takes over a configuration and forgets what was known of folders and shares
+ * that are gone. A new device starts with nothing to synchronize.
+ */
+export function withConfig(state, config) {
+  const folders = new Map(config.folders.map((folder) => [folder.id, folder]));
+  const isShared = (id, deviceID) =>
+    folders.get(id)?.devices?.some((member) => member.deviceID === deviceID);
+  return {
+    ...state,
+    config,
+    model: Object.fromEntries(
+      Object.entries(state.model).filter(([id]) => folders.has(id)),
+    ),
+    completion: Object.fromEntries(
+      config.devices.map(({ deviceID }) => [
+        deviceID,
+        completionTotal(
+          Object.fromEntries(
+            Object.entries(state.completion[deviceID]?.folders || {}).filter(
+              ([id]) => isShared(id, deviceID),
+            ),
+          ),
+        ),
+      ]),
+    ),
   };
 }
 
@@ -143,7 +173,7 @@ export function reduceDaemonEvent(state, event) {
         },
       };
     case 'ConfigSaved':
-      return { ...next, config: data };
+      return withConfig(next, data);
     default:
       return next;
   }

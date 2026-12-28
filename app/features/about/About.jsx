@@ -3,14 +3,14 @@ import { version as webuiVersion } from '../../../package.json';
 import { Dialog } from '../../ui/Dialog.jsx';
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
 import { Tabs } from '../../ui/Tabs.jsx';
-import { AuthorsPanel, PathsPanel, SoftwarePanel } from './AboutPanels.jsx';
+import { PathsPanel, SoftwarePanel } from './AboutPanels.jsx';
 
 export function About({ api, version, onClose }) {
   const { t } = useLocale();
-  const [tab, setTab] = useState('Authors');
+  const [tab, setTab] = useState('Included Software');
   const [paths, setPaths] = useState({});
   const [error, setError] = useState('');
-  const tabItems = ['Authors', 'Included Software', 'Paths'].map((name) => ({
+  const tabItems = ['Included Software', 'Paths'].map((name) => ({
     id: name,
     tabId: 'about-' + name.toLowerCase().replaceAll(' ', '-') + '-tab',
     panelId: 'about-panel',
@@ -28,7 +28,6 @@ export function About({ api, version, onClose }) {
     return () => controller.abort();
   }, [api]);
   const panels = {
-    Authors: <AuthorsPanel />,
     'Included Software': <SoftwarePanel />,
     Paths: <PathsPanel paths={paths} />,
   };
@@ -65,7 +64,14 @@ export function About({ api, version, onClose }) {
       )}
       <p class="text-center">
         {t('Syncthing is Free and Open Source Software licensed as MPL v2.0.')}{' '}
-        <a href="LICENSE.syncthing">MPL 2.0</a>
+        <a href="LICENSE.syncthing">MPL 2.0</a> ·{' '}
+        <a
+          href="https://github.com/syncthing/syncthing/blob/main/AUTHORS"
+          target="_blank"
+          rel="noreferrer"
+        >
+          {t('The Syncthing Authors')}
+        </a>
       </p>
       <Tabs activeId={tab} items={tabItems} onSelect={setTab} />
       <div

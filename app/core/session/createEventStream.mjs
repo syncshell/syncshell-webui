@@ -18,6 +18,7 @@
  * @property {(event: DaemonEvent) => void} [onEvent]
  * @property {() => void} [onOnline]
  * @property {(error: unknown) => void} [onOffline]
+ * @property {() => void} [onMissed]
  * @property {() => void} [onAuthExpired]
  * @property {number} [retryMs]
  */
@@ -32,6 +33,7 @@ export function createEventStream(
     onEvent = () => {},
     onOnline = () => {},
     onOffline = () => {},
+    onMissed = () => {},
     onAuthExpired = () => location.reload(),
     retryMs = 1000,
   } = {},
@@ -67,6 +69,8 @@ export function createEventStream(
         // a daemon restart can leave an already-started 200 response empty
         if (!data) throw new Error('Empty event response');
         onOnline();
+        // Syncthing keeps the last 1000; a page that slept can miss some.
+        if (query.since && data.length && data[0].id > lastID + 1) onMissed();
         if (lastID > 0) data.forEach(onEvent);
         if (data.length) lastID = data[data.length - 1].id;
         query = { since: lastID };

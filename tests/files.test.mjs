@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ignoreMatcher } from '../app/features/files/ignorePatterns.mjs';
+import { matchPaths } from '../app/features/files/fileSearch.mjs';
 import {
   compareVersions,
   folderEntry,
@@ -383,4 +384,21 @@ test('changes during a slow read lead to one more, after a pause', async (t) => 
   reader.want('3');
   assert.equal(reads.length, 2);
   reader.stop();
+});
+
+test('a search finds all words, names before paths and short before long', () => {
+  const lists = [
+    { folder: 'a', files: ['Trip/Report 2026.pdf', 'report/x.txt', 'b.txt'] },
+    { folder: 'b', files: ['report.md'] },
+  ];
+  const found = (text) => matchPaths(lists, text).hits.map(({ path }) => path);
+  assert.deepEqual(found('REPORT'), [
+    'report.md',
+    'Trip/Report 2026.pdf',
+    'report/x.txt',
+  ]);
+  assert.deepEqual(found('pdf trip'), ['Trip/Report 2026.pdf']);
+  assert.deepEqual(found('nothing'), []);
+  const many = [{ folder: 'a', files: Array.from({ length: 130 }, () => 'x') }];
+  assert.equal(matchPaths(many, 'x').more, 30);
 });

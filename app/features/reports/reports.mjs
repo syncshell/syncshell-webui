@@ -1,3 +1,4 @@
+/** Asked when the page opens. "Undecided" in the settings means later. */
 export function needsUsageConsent(state) {
   const options = state.config.options || {};
   const maximum = state.system.urVersionMax;

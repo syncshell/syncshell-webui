@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Dialog } from '../../ui/Dialog.jsx';
 import { Icon } from '../../ui/Icon.jsx';
 import { Tabs } from '../../ui/Tabs.jsx';
+import { DiscardQuestion } from '../../ui/DiscardQuestion.jsx';
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
 import { cloneConfig } from '../../core/config/configValues.mjs';
 import { EditorField } from '../../ui/EditorField.jsx';
@@ -58,8 +59,14 @@ export function FolderEditor({
   const [savePhase, setSavePhase] = useState(newFolderSavePhases.editing);
   const [ignores, setIgnores] = useState('');
   const originalIgnores = useRef([]);
+  const proposedDefaults = useRef(false);
   const [loadedIgnores, setLoadedIgnores] = useState(false);
   const saved = useRef(false);
+  const [touched, setTouched] = useState(false);
+  const [discard, setDiscard] = useState(false);
+  const [sharedAtFirst] = useState(
+    () => new Set((original.devices || []).map(({ deviceID }) => deviceID)),
+  );
   const form = useRef();
   const initialSetup = useRef({
     api,
@@ -87,7 +94,7 @@ export function FolderEditor({
     'File Versioning',
     'Ignore Patterns',
     'Advanced',
-  ].filter((name) => !defaults || name !== 'Sharing');
+  ];
   const tabItems = tabs.map((name) => ({
     id: name,
     tabId: 'editor-' + name.toLowerCase().replaceAll(' ', '-') + '-tab',
@@ -155,7 +162,12 @@ export function FolderEditor({
       (draft.type === 'receiveencrypted' && name === 'Ignore Patterns')
     );
   }
+  function touch() {
+    setTouched(true);
+    setError('');
+  }
   function updateField(field, value) {
+    touch();
     if (field.path === 'path') autoPath.current = false;
     setDraft((previous) =>
       reduceFolderDraft(
@@ -172,6 +184,7 @@ export function FolderEditor({
     );
   }
   function dispatchFolder(action) {
+    touch();
     setDraft((previous) =>
       reduceFolderDraft(previous, action, {
         isNew,
@@ -193,10 +206,11 @@ export function FolderEditor({
       const data = await api.get('db/ignores', {
         query: { folder: draft.id },
       });
-      originalIgnores.current =
-        data.ignore?.length || data.error
-          ? data.ignore || []
-          : state.config.defaults?.ignores?.lines || [];
+      const useDefaults = !data.ignore?.length && !data.error;
+      proposedDefaults.current = useDefaults;
+      originalIgnores.current = useDefaults
+        ? state.config.defaults?.ignores?.lines || []
+        : data.ignore || [];
       setIgnores(originalIgnores.current.join('\n'));
       setLoadedIgnores(true);
       setSavePhase((phase) =>
@@ -213,6 +227,7 @@ export function FolderEditor({
     }
   }
   function sharePassword(id, value) {
+    touch();
     setPasswords((previous) => ({ ...previous, [id]: value }));
     setDraft((previous) => ({
       ...previous,
@@ -223,35 +238,25 @@ export function FolderEditor({
       ),
     }));
   }
-  function shareDevice(id, selected) {
-    setDraft((draft) => ({
-      ...draft,
-      devices: selected
-        ? [
-            ...draft.devices,
-            { deviceID: id, encryptionPassword: passwords[id] || '' },
-          ]
-        : draft.devices.filter((device) => device.deviceID !== id),
-    }));
+  // A device that comes back keeps what is known of it, like its introducer.
+  const memberOf = (id) => ({
+    ...(original.devices || []).find(({ deviceID }) => deviceID === id),
+    deviceID: id,
+    encryptionPassword: passwords[id] || '',
+  });
+  function selectFolderDevices(selected, ids) {
+    touch();
+    setDraft((previous) => {
+      const others = previous.devices.filter(
+        ({ deviceID }) => !ids.includes(deviceID),
+      );
+      return {
+        ...previous,
+        devices: selected ? [...others, ...ids.map(memberOf)] : others,
+      };
+    });
   }
-  function selectFolderDevices(selected) {
-    setDraft((previous) => ({
-      ...previous,
-      devices: selected
-        ? state.config.devices.map(
-            (device) =>
-              previous.devices.find(
-                (member) => member.deviceID === device.deviceID,
-              ) || {
-                deviceID: device.deviceID,
-                encryptionPassword: passwords[device.deviceID] || '',
-              },
-          )
-        : previous.devices.filter(
-            (member) => member.deviceID === state.system.myID,
-          ),
-    }));
-  }
+  const shareDevice = (id, selected) => selectFolderDevices(selected, [id]);
   function saveDraft(options = {}) {
     const request = {
       session,
@@ -305,15 +310,25 @@ export function FolderEditor({
       setBusy(false);
     }
   }
-  async function cancel() {
+  async function cancel(discarded = false) {
     if (busy) return;
+    if (touched && !addedIgnoresReady && discarded !== true) {
+      setDiscard(true);
+      return;
+    }
     if (!saved.current && addedIgnoresReady) {
       saved.current = true;
       try {
-        await api.post('db/ignores', {
-          body: { ignore: originalIgnores.current },
-          query: { folder: draft.id },
-        });
+        // Patterns that came into the file meanwhile must stay.
+        const query = { folder: draft.id };
+        if (proposedDefaults.current && originalIgnores.current.length) {
+          const now = await api.get('db/ignores', { query });
+          if (!now.ignore?.length && !now.error)
+            await api.post('db/ignores', {
+              body: { ignore: originalIgnores.current },
+              query,
+            });
+        }
         await session.setPaused('folders', draft.id, !!draft.paused);
       } catch (error) {
         session.reportError(error);
@@ -332,6 +347,7 @@ export function FolderEditor({
               help={folderFieldHelp[field.label]}
               hasError={Boolean(error)}
               isNew={isNew}
+              isOffered={!!action.pending}
               defaults={defaults}
               onChange={(value) => updateField(field, value)}
             />
@@ -348,7 +364,11 @@ export function FolderEditor({
           </div>
         ))}
         {tab === 'File Versioning' && (
-          <FolderVersioningFields draft={draft} dispatch={dispatchFolder} />
+          <FolderVersioningFields
+            draft={draft}
+            dispatch={dispatchFolder}
+            version={state.version.version}
+          />
         )}
         {tab === 'Advanced' && (draft.syncXattrs || draft.sendXattrs) && (
           <FolderExtendedAttributes draft={draft} dispatch={dispatchFolder} />
@@ -362,6 +382,7 @@ export function FolderEditor({
         return (
           <FolderSharingFields
             folder={draft}
+            sharedAtFirst={sharedAtFirst}
             devices={state.config.devices}
             localDeviceID={state.system.myID}
             pendingFolders={state.pendingFolders}
@@ -376,6 +397,10 @@ export function FolderEditor({
         return (
           <FolderIgnorePatterns
             folder={draft}
+            file={
+              !defaults &&
+              folderPath(draft.path, '.stignore', state.system.pathSeparator)
+            }
             isNew={isNew}
             savingAddedIgnores={savingAddedIgnores}
             addedIgnoresReady={addedIgnoresReady}
@@ -385,7 +410,10 @@ export function FolderEditor({
             loadedIgnores={loadedIgnores}
             onRetry={loadAddedIgnores}
             onToggleAdd={setAddIgnores}
-            onInput={setIgnores}
+            onInput={(text) => {
+              touch();
+              setIgnores(text);
+            }}
           />
         );
       case 'General':
@@ -415,7 +443,11 @@ export function FolderEditor({
         <Icon name="check" />
         &nbsp;{t('Save')}
       </button>
-      <button class="btn btn-default btn-sm" disabled={busy} onClick={cancel}>
+      <button
+        class="btn btn-default btn-sm"
+        disabled={busy}
+        onClick={() => cancel()}
+      >
         <Icon name="x" />
         &nbsp;{t('Cancel')}
       </button>
@@ -428,8 +460,8 @@ export function FolderEditor({
         large
         icon="settings"
         footer={footer}
-        onClose={cancel}
-        onCancel={cancel}
+        onClose={() => cancel()}
+        onCancel={() => cancel()}
       >
         <form
           ref={form}
@@ -471,6 +503,12 @@ export function FolderEditor({
           </div>
         </form>
       </Dialog>
+      {discard && (
+        <DiscardQuestion
+          onDiscard={() => cancel(true)}
+          onClose={() => setDiscard(false)}
+        />
+      )}
       {removing && (
         <ConfirmManagementAction
           action={{ type: 'remove-folder', folder: draft }}

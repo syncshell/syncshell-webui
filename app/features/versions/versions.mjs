@@ -61,7 +61,33 @@ export const versionActions = [
   { action: 'unset', label: 'Do not restore all' },
 ];
 
+/** The files of one directory and of all below it. */
+export const filesBelow = (groups, parent) =>
+  groups.flatMap(([path, files]) =>
+    !parent || path === parent || path.startsWith(parent + '/') ? files : [],
+  );
+
+const versionGone = 'This version no longer exists. Nothing was changed.';
+
 export async function restoreVersionSelection(api, folderId, selections) {
+  // Syncthing first moves the current file away and then looks for the old one.
+  const query = { folder: folderId };
+  const versions = await api.get('folder/versions', { query });
+  const gone = Object.entries(selections).filter(
+    ([path, time]) =>
+      !versions?.[path]?.some((version) => version.versionTime === time),
+  );
+  if (gone.length)
+    return {
+      complete: false,
+      failures: Object.fromEntries(gone.map(([path]) => [path, versionGone])),
+      selections: Object.fromEntries(
+        Object.entries(selections).filter(
+          ([path]) => !gone.some(([lost]) => lost === path),
+        ),
+      ),
+      versions,
+    };
   const failures = await api.post('folder/versions', {
     body: selections,
     query: { folder: folderId },

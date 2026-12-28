@@ -77,7 +77,9 @@ export function MainNavigation({
             triggerHref="#language"
             label={
               <>
-                <Icon name="globe" /> {languageName} <span class="caret" />
+                <Icon name="globe" />{' '}
+                <span class="menu-label language-name">{languageName}</span>{' '}
+                <span class="caret" />
               </>
             }
           >
@@ -109,7 +111,8 @@ export function MainNavigation({
             triggerHref="#help"
             label={
               <>
-                <Icon name="help" /> {t('Help')} <span class="caret" />
+                <Icon name="help" /> <span class="menu-label">{t('Help')}</span>{' '}
+                <span class="caret" />
               </>
             }
           >
@@ -146,7 +149,9 @@ export function MainNavigation({
               triggerHref="#actions"
               label={
                 <>
-                  <Icon name="settings" /> {t('Actions')} <span class="caret" />
+                  <Icon name="settings" />{' '}
+                  <span class="menu-label">{t('Actions')}</span>{' '}
+                  <span class="caret" />
                 </>
               }
             >
@@ -197,7 +202,8 @@ export function MainNavigation({
                       {t('Logs')}
                     </a>
                   </li>
-                  {(config.gui?.user || config.gui?.authMode === 'ldap') && (
+                  {((config.gui?.user && config.gui?.password) ||
+                    config.gui?.authMode === 'ldap') && (
                     <li>
                       <a
                         href="#logout"

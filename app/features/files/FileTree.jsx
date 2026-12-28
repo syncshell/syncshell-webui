@@ -5,6 +5,7 @@ import { useLocale } from '../../core/locale/LocaleContext.jsx';
 import { Icon } from '../../ui/Icon.jsx';
 import { Tooltip } from '../../ui/Tooltip.jsx';
 import { FileDetails } from './FileDetails.jsx';
+import { SearchNotes, useFileSearch } from './FileSearch.jsx';
 import {
   createFileSource,
   createReader,
@@ -88,12 +89,17 @@ function TreeItem({ entry, level, progress, first, children }) {
             {label}
           </span>
         )}
+        {entry.where && (
+          <span class="file-state text-muted" title={entry.where}>
+            {entry.where}
+          </span>
+        )}
         <span class="file-count">{entry.files?.toLocaleString()}</span>
         <span class="file-size">
           {entry.size !== undefined && unitPrefixed(entry.size, true) + 'B'}
         </span>
         <span class="file-mark-cell" title={entry.help}>
-          <Mark {...entry} />
+          {entry.sync && <Mark {...entry} />}
         </span>
       </div>
       {open && children}
@@ -182,29 +188,39 @@ function Directory({ source, view, path, level, failure }) {
   );
 }
 
-function FolderItem({
-  source,
-  folder,
-  info,
-  stats,
-  statsLoaded,
-  progress,
-  devices,
-  active,
-  first,
-}) {
-  const view = useMemo(() => {
-    const unscanned = statsLoaded && !(Date.parse(stats?.lastScan) > 0);
-    return {
+/** What the tree needs to know of a folder. It only changes with that folder. */
+function useFolderViews(state, active) {
+  const known = useRef(new Map());
+  const folders = groupAndSortItems(state.config.folders, 'label', 'id');
+  const next = new Map();
+  for (const folder of folders.flatMap(([, items]) => items)) {
+    const parts = {
       folder,
-      info,
-      unscanned,
-      progress,
-      devices,
+      info: state.model[folder.id],
+      stats: state.folderStats[folder.id],
+      statsLoaded: state.loaded,
+      progress: state.downloadProgress[folder.id],
+      devices: state.config.devices,
       active,
-      revision: folderRevision(folder, info, unscanned),
     };
-  }, [folder, info, stats, statsLoaded, progress, devices, active]);
+    const last = known.current.get(folder.id);
+    if (last && Object.keys(parts).every((key) => parts[key] === last[key])) {
+      next.set(folder.id, last);
+      continue;
+    }
+    const { info, stats, statsLoaded } = parts;
+    const unscanned = statsLoaded && !(Date.parse(stats?.lastScan) > 0);
+    next.set(folder.id, {
+      ...parts,
+      unscanned,
+      revision: folderRevision(folder, info, unscanned),
+    });
+  }
+  known.current = next;
+  return [...next.values()];
+}
+
+function FolderItem({ source, view, first }) {
   // An event of one folder must not draw the files of all others again.
   return useMemo(
     () => (
@@ -220,15 +236,44 @@ function FolderItem({
   );
 }
 
+function SearchHits({ source, views, hits }) {
+  return hits.map(({ folder, path }, index) => {
+    const view = views.find((one) => one.folder.id === folder);
+    if (!view) return null;
+    const at = path.lastIndexOf('/');
+    const entry = {
+      name: path.slice(at + 1),
+      where: [view.folder.label || folder, path.slice(0, Math.max(0, at))]
+        .filter(Boolean)
+        .join('/'),
+      state: '',
+    };
+    return (
+      <TreeItem
+        key={folder + '/' + path}
+        entry={entry}
+        level={1}
+        first={!index}
+      >
+        <FileDetails
+          source={source}
+          view={view}
+          path={path}
+          entry={entry}
+          level={1}
+        />
+      </TreeItem>
+    );
+  });
+}
+
 export function FileTree({ api, state, active, onAction }) {
   const { t } = useLocale();
   const [source] = useState(() => createFileSource(api));
   const tree = useRef();
-  const folders = groupAndSortItems(
-    state.config.folders,
-    'label',
-    'id',
-  ).flatMap(([, items]) => items);
+  const [text, setText] = useState('');
+  const views = useFolderViews(state, active && state.online);
+  const search = useFileSearch(api, views, text);
   // Tab enters the tree at the item that had the focus last.
   function keepFocus(event) {
     const item = event.target.closest('.file-item');
@@ -265,6 +310,14 @@ export function FileTree({ api, state, active, onAction }) {
           <Icon name="clock" /> {t('Recent Changes')}
         </button>
       </div>
+      <input
+        class="form-control file-search"
+        type="search"
+        placeholder={t('Search all files')}
+        aria-label={t('Search all files')}
+        value={text}
+        onInput={(event) => setText(event.currentTarget.value)}
+      />
       <div class="panel panel-default file-tree">
         <div class="file-row file-columns text-muted" aria-hidden="true">
           <span class="file-name">{t('Name')}</span>
@@ -278,22 +331,25 @@ export function FileTree({ api, state, active, onAction }) {
           aria-labelledby="file-tree-title"
           onFocusCapture={keepFocus}
         >
-          {folders.map((folder, index) => (
-            <FolderItem
-              key={folder.id}
+          {!search.active &&
+            views.map((view, index) => (
+              <FolderItem
+                key={view.folder.id}
+                source={source}
+                view={view}
+                first={index === 0}
+              />
+            ))}
+          {search.active && search.result && (
+            <SearchHits
               source={source}
-              folder={folder}
-              info={state.model[folder.id]}
-              stats={state.folderStats[folder.id]}
-              statsLoaded={state.loaded}
-              progress={state.downloadProgress[folder.id]}
-              devices={state.config.devices}
-              active={active && state.online}
-              first={index === 0}
+              views={views}
+              hits={search.result.hits}
             />
-          ))}
+          )}
         </ul>
-        {state.loaded && !folders.length && (
+        {search.active && <SearchNotes search={search} />}
+        {state.loaded && !views.length && (
           <p class="file-note text-muted">{t('No folders yet.')}</p>
         )}
       </div>

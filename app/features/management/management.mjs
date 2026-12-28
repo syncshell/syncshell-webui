@@ -34,6 +34,7 @@ export function performManagement(action, session, api) {
     case 'override':
       return overrideFolder(api, action.folder.id);
     case 'revert':
+    case 'delete-unexpected':
       return revertFolder(api, action.folder.id);
     default:
       throw new Error('Unknown management action');

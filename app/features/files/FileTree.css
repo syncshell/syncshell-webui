@@ -10,6 +10,10 @@
     padding-bottom: var(--space-2);
   }
 
+  .file-search {
+    margin-bottom: var(--space-3);
+  }
+
   .file-row {
     display: flex;
     align-items: center;

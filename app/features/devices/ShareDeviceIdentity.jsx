@@ -7,16 +7,32 @@ import { Dialog } from '../../ui/Dialog.jsx';
 import { Icon } from '../../ui/Icon.jsx';
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
 
+export function DeviceCode({ id }) {
+  const { t } = useLocale();
+  return (
+    <div class="text-center">
+      <img
+        class="img-thumbnail"
+        src={'qr/?text=' + encodeURIComponent(id)}
+        height="328"
+        width="328"
+        alt={t('QR code')}
+      />
+    </div>
+  );
+}
+
 const shareBuilders = {
   email: createEmailShare,
   sms: createTextMessageShare,
 };
 
-export function ShareDeviceIdentity({ device, api }) {
+export function ShareDeviceIdentity({ device, api, withCode = false }) {
   const { t } = useLocale();
   const [method, setMethod] = useState('');
   const [validated, setValidated] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const message = validated
     ? shareBuilders[method]?.(validated, t) || null
@@ -78,7 +94,29 @@ export function ShareDeviceIdentity({ device, api }) {
         >
           <Icon name="message" /> {t('Share by SMS')}
         </button>
+        {withCode && (
+          <button
+            type="button"
+            class="btn btn-default"
+            disabled={!device.deviceID}
+            onClick={() =>
+              runIdentityAction((value) => setCode(value.deviceID))
+            }
+          >
+            <Icon name="qrcode" /> {t('QR code')}
+          </button>
+        )}
       </div>
+      {code && (
+        <Dialog
+          title="QR code"
+          status="info"
+          icon="qrcode"
+          onClose={() => setCode('')}
+        >
+          <DeviceCode id={code} />
+        </Dialog>
+      )}
       {error && (
         <p class="text-danger" role="alert">
           {error}

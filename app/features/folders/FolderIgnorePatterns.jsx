@@ -1,7 +1,23 @@
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
 
+const guide = [
+  [
+    '(?d)',
+    'Prefix indicating that the file can be deleted if preventing directory removal',
+  ],
+  [
+    '(?i)',
+    'Prefix indicating that the pattern should be matched without case sensitivity',
+  ],
+  ['!', 'Inversion of the given condition (i.e. do not exclude)'],
+  ['*', 'Single level wildcard (matches within a directory only)'],
+  ['**', 'Multi level wildcard (matches multiple directory levels)'],
+  ['//', 'Comment, when used at the start of a line'],
+];
+
 export function FolderIgnorePatterns({
   folder,
+  file,
   isNew,
   savingAddedIgnores,
   addedIgnoresReady,
@@ -59,14 +75,32 @@ export function FolderIgnorePatterns({
           </p>
         </>
       ) : (
-        <textarea
-          class="form-control"
-          rows="12"
-          aria-label={t('Ignore Patterns')}
-          value={ignores}
-          disabled={folder.type === 'receiveencrypted' || !loadedIgnores}
-          onInput={(event) => onInput(event.currentTarget.value)}
-        />
+        <>
+          <textarea
+            class="form-control"
+            rows="12"
+            aria-label={t('Ignore Patterns')}
+            value={ignores}
+            disabled={folder.type === 'receiveencrypted' || !loadedIgnores}
+            onInput={(event) => onInput(event.currentTarget.value)}
+          />
+          {file && (
+            <p class="help-block">{t('Editing {%path%}.', { path: file })}</p>
+          )}
+          <p class="pattern-guide-title">
+            <strong>{t('Quick guide to supported patterns')}</strong>
+          </p>
+          <dl class="pattern-guide">
+            {guide.map(([sign, meaning]) => (
+              <div key={sign}>
+                <dt>
+                  <code>{sign}</code>
+                </dt>
+                <dd>{t(meaning)}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
       )}
     </>
   );

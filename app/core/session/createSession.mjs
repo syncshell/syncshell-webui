@@ -8,6 +8,7 @@ import { applyEdits, configRequests } from '../config/configChanges.mjs';
 import {
   createInitialState,
   reduceDaemonEvent,
+  withConfig,
   withErrors,
   withSummary,
 } from './sessionState.mjs';
@@ -49,8 +50,17 @@ export function createSession(
   function fail(error) {
     if (controller?.signal.aborted) return;
     if (error.status === 403) onAuthExpired?.();
-    update({ ...state, error });
+    update({ ...state, error, errorPasses: true });
   }
+
+  /** For what the user asked for. It stays until it is closed or works. */
+  function reportError(error) {
+    if (controller?.signal.aborted) return;
+    if (error.status === 403) onAuthExpired?.();
+    update({ ...state, error, errorPasses: false });
+  }
+
+  const clearError = () => update({ ...state, error: null });
 
   function rethrowCommandError(error) {
     if (error.status === 403) onAuthExpired?.();
@@ -109,7 +119,8 @@ export function createSession(
   }
 
   async function refreshGlobalChanges() {
-    const changes = await read('events/disk', { limit: 25 });
+    // Without a timeout Syncthing waits a minute if there is nothing to tell.
+    const changes = await read('events/disk', { limit: 25, timeout: 0 });
     if (changes) update({ ...state, globalChanges: changes.slice().reverse() });
   }
 
@@ -135,6 +146,8 @@ export function createSession(
     update({
       ...state,
       system,
+      // Syncthing answers again, so what failed before is over.
+      error: state.errorPasses ? null : state.error,
       discoveryCache: cleanDiscovery(discovery),
       errors: errors?.errors || [],
     });
@@ -153,7 +166,15 @@ export function createSession(
       config.folders
         .filter((folder) => !folder.paused)
         .map(async (folder) => {
-          const model = await read('db/status', { folder: folder.id });
+          let model;
+          try {
+            model = await read('db/status', { folder: folder.id });
+          } catch (error) {
+            // It was removed while this was on its way.
+            if (!state.config.folders.some(({ id }) => id === folder.id))
+              return;
+            throw error;
+          }
           // Both at once, or a folder that only waits is red for a moment.
           const errors =
             model?.errors > 0 &&
@@ -215,8 +236,7 @@ export function createSession(
       read('config/insync'),
     ]);
     update({
-      ...state,
-      config: unlessNewer(config, seenEvents),
+      ...withConfig(state, unlessNewer(config, seenEvents)),
       configInSync: inSync.configInSync,
     });
   }
@@ -255,29 +275,17 @@ export function createSession(
       return;
     }
     const config = unlessNewer(loadedConfig, seenEvents);
-    const completion = Object.fromEntries(
-      config.devices.map((device) => [
-        device.deviceID,
-        state.completion[device.deviceID] || {
-          folders: {},
-          totalPercentage: 100,
-          neededBytes: 0,
-          neededItems: 0,
-        },
-      ]),
-    );
     update({
-      ...state,
+      ...withConfig(state, config),
       online: true,
       loaded: true,
+      loadedTLS: state.loadedTLS ?? !!config.gui?.useTLS,
       error: null,
-      config,
       system,
       version,
       folderStats: stats,
       deviceStats,
       ...rates(connections),
-      completion,
       configInSync: inSync.configInSync,
       discoveryCache: cleanDiscovery(discovery),
       pendingDevices: pendingDevices || {},
@@ -341,6 +349,15 @@ export function createSession(
       });
   }
 
+  function hydrateAgain() {
+    hydrating = Promise.resolve(hydrating)
+      .then(hydrateSession)
+      .catch(fail)
+      .finally(() => {
+        hydrating = undefined;
+      });
+  }
+
   function startPeriodicRefresh() {
     refreshInterval = setInterval(
       () => refreshSessionOverview().catch(fail),
@@ -355,6 +372,7 @@ export function createSession(
     retryMs,
     onAuthExpired,
     onOnline: startHydration,
+    onMissed: hydrateAgain,
     onOffline(error) {
       update({ ...state, online: false, error });
     },
@@ -462,7 +480,11 @@ export function createSession(
         query: { folder, sub },
         signal: controller.signal,
       });
+      clearError();
     } catch (error) {
+      const { label } =
+        state.config.folders.find((item) => item.id === folder) || {};
+      if (folder) error.message = `${label || folder}: ${error.message}`;
       rethrowCommandError(error);
     }
   }
@@ -516,7 +538,8 @@ export function createSession(
     stop,
     refresh: refreshSessionOverview,
     refreshGlobalChanges,
-    reportError: fail,
+    reportError,
+    clearError,
     ...configCommands,
     ...systemCommands,
   };

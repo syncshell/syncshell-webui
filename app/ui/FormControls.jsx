@@ -75,12 +75,14 @@ export function MultilineFormControl({
   label,
   value,
   describedBy,
+  labelSuffix,
   onInput,
 }) {
   const { t } = useLocale();
   return (
     <>
       <label for={id}>{t(label)}</label>
+      {labelSuffix}
       <textarea
         id={id}
         class="form-control"
@@ -98,6 +100,7 @@ export function NumberFormControl({
   label,
   value,
   min,
+  max,
   required,
   describedBy,
   disabled,
@@ -117,6 +120,7 @@ export function NumberFormControl({
         type="number"
         step={step}
         min={min}
+        max={max}
         required={required}
         value={typed.value}
         aria-describedby={describedBy}

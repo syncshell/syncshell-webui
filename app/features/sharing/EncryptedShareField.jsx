@@ -42,10 +42,10 @@ export function EncryptedShareField({
         </span>
         <input
           class="form-control"
-          type={plain ? 'text' : 'password'}
+          type={plain && isSelected ? 'text' : 'password'}
           aria-label={t('Encryption Password') + ': ' + label}
           autoComplete="off"
-          value={password}
+          value={isSelected ? password : ''}
           disabled={isEncrypted || !isSelected}
           required={isSelected && !isEncrypted && isPasswordRequired}
           placeholder={t(

@@ -18,13 +18,14 @@ export function ServiceDialog({ kind, state, session, onClose }) {
       setPhase('waiting');
       if (
         kind !== 'shutdown' &&
-        state.config.gui.useTLS !== (location.protocol === 'https:')
+        // Behind a proxy, the page can have another protocol than Syncthing.
+        state.config.gui.useTLS !== state.loadedTLS
       )
         location.protocol = state.config.gui.useTLS ? 'https:' : 'http:';
     } catch (error) {
       setError(error.message);
     }
-  }, [kind, session, state.config.gui.useTLS]);
+  }, [kind, session, state.config.gui.useTLS, state.loadedTLS]);
   useEffect(() => {
     if (kind !== 'upgrade') apply();
   }, [apply, kind]);

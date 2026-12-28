@@ -727,7 +727,7 @@ test('folder types apply watcher, rescan, encryption and indexing defaults', () 
   assert.equal(encrypted.rescanIntervalS, 86400);
   assert.equal(encrypted.ignorePerms, true);
   assert.equal(encrypted.blockIndexing, true);
-  assert.deepEqual(encrypted.versioning, { type: '' });
+  assert.deepEqual(encrypted.versioning, original.versioning);
   assert.equal(original.type, 'sendreceive');
 
   const newFolderContext = { ...folderContext, isNew: true };
@@ -825,10 +825,14 @@ test('folder fields reflect type, versioning and ownership restrictions', () => 
   assert.deepEqual(encryptedType.options, typeOptions);
 
   const encrypted = { type: 'receiveencrypted', versioning: { type: '' } };
+  for (const path of ['fsWatcherEnabled', 'versioning.type'])
+    assert.equal(
+      folderEditorFieldState({ path }, encrypted, {}).disabled,
+      false,
+      path,
+    );
   for (const path of [
-    'fsWatcherEnabled',
     'ignorePerms',
-    'versioning.type',
     'syncOwnership',
     'syncXattrs',
     'sendOwnership',

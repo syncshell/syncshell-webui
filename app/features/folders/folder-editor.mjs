@@ -28,12 +28,13 @@ export function reduceNewFolderSavePhase(phase, event) {
   }
 }
 
-const field = (action, path, label, type = 'text', options) => ({
+const field = (action, path, label, type = 'text', options, docs) => ({
   action,
   path,
   label,
   type,
   options,
+  docs,
 });
 
 export function folderEditorFields(tab) {
@@ -59,28 +60,42 @@ export function folderEditorFields(tab) {
           { value: 'staggered', label: 'Staggered' },
           { value: 'external', label: 'External' },
         ],
+        'users/versioning',
       ),
       field('set-folder-versions-path', 'versioning.fsPath', 'Versions Path'),
-      field(
-        'set-folder-cleanup-interval',
-        'versioning.cleanupIntervalS',
-        'Cleanup Interval',
-        'number',
-      ),
+      {
+        ...field(
+          'set-folder-cleanup-interval',
+          'versioning.cleanupIntervalS',
+          'Cleanup Interval',
+          'number',
+        ),
+        // Syncthing cuts longer ones without a word.
+        max: 365 * 86400,
+      },
     ];
   }
   return [
-    field('set-folder-type', 'type', 'Folder Type', 'select', [
-      { value: 'sendreceive', label: 'Send & Receive' },
-      { value: 'sendonly', label: 'Send Only' },
-      { value: 'receiveonly', label: 'Receive Only' },
-      { value: 'receiveencrypted', label: 'Receive Encrypted' },
-    ]),
+    field(
+      'set-folder-type',
+      'type',
+      'Folder Type',
+      'select',
+      [
+        { value: 'sendreceive', label: 'Send & Receive' },
+        { value: 'sendonly', label: 'Send Only' },
+        { value: 'receiveonly', label: 'Receive Only' },
+        { value: 'receiveencrypted', label: 'Receive Encrypted' },
+      ],
+      'users/foldertypes',
+    ),
     field(
       'set-folder-watcher',
       'fsWatcherEnabled',
       'Watch for Changes',
       'checkbox',
+      undefined,
+      'users/syncing#scanning',
     ),
     field(
       'set-folder-rescan-interval',
@@ -132,6 +147,8 @@ export function folderEditorFields(tab) {
       'syncOwnership',
       'Sync Ownership',
       'checkbox',
+      undefined,
+      'advanced/folder-sync-ownership',
     ),
     field(
       'set-folder-send-ownership',
@@ -144,6 +161,8 @@ export function folderEditorFields(tab) {
       'syncXattrs',
       'Sync Extended Attributes',
       'checkbox',
+      undefined,
+      'advanced/folder-sync-xattrs',
     ),
     field(
       'set-folder-send-xattrs',
@@ -166,6 +185,19 @@ export function folderEditorFields(tab) {
   ];
 }
 
+// The defaults can name devices, also some that are gone.
+function newFolderMembers(defaults, state, offeredBy) {
+  const { myID } = state.system;
+  const members = (defaults.devices || []).filter(
+    ({ deviceID }) =>
+      deviceID !== myID &&
+      state.config.devices.some((device) => device.deviceID === deviceID),
+  );
+  if (offeredBy && !members.some(({ deviceID }) => deviceID === offeredBy))
+    members.push({ deviceID: offeredBy });
+  return [{ deviceID: myID }, ...members];
+}
+
 export async function prepareFolderEditorAction(api, state, request) {
   const defaults = await api.get('config/defaults/folder');
   const random =
@@ -178,11 +210,8 @@ export async function prepareFolderEditorAction(api, state, request) {
       typeof request.folder === 'string'
         ? request.folder
         : (random.slice(0, 5) + '-' + random.slice(5)).toLowerCase(),
-    label: request.pending?.label || '',
-    devices: [
-      { deviceID: state.system.myID },
-      ...(request.device ? [{ deviceID: request.device }] : []),
-    ],
+    label: request.pending?.label || defaults.label || '',
+    devices: newFolderMembers(defaults, state, request.device),
   };
   if (
     Object.values(state.pendingFolders[folder.id]?.offeredBy || {}).some(
@@ -274,7 +303,6 @@ export function reduceFolderDraft(draft, action, context = {}) {
     next.fsWatcherEnabled = value !== 'receiveencrypted';
     if (value === 'receiveencrypted') {
       next.ignorePerms = true;
-      next.versioning = { type: '' };
     }
     if (isNew || defaults)
       next.blockIndexing = ['sendreceive', 'receiveonly'].includes(value);
@@ -329,10 +357,7 @@ export function folderEditorFieldState(field, draft, { isNew, defaults }) {
     );
   }
   value.disabled ||=
-    (['fsWatcherEnabled', 'ignorePerms', 'versioning.type'].includes(
-      field.path,
-    ) &&
-      draft.type === 'receiveencrypted') ||
+    (field.path === 'ignorePerms' && draft.type === 'receiveencrypted') ||
     (field.path === 'order' && draft.type === 'sendonly') ||
     (['syncOwnership', 'syncXattrs'].includes(field.path) &&
       ['sendonly', 'receiveencrypted'].includes(draft.type)) ||
@@ -415,23 +440,26 @@ export function normalizeFolderEditor(draft) {
     );
   }
   const versioning = value.versioning || {};
-  for (const key of versioning.type === 'simple'
-    ? ['keep', 'cleanoutDays']
-    : versioning.type === 'trashcan'
-      ? ['cleanoutDays']
-      : versioning.type === 'staggered'
-        ? ['maxAge']
-        : []) {
-    const number = Number(versioning.params?.[key]);
+  const versioningNumbers = {
+    simple: ['keep', 'cleanoutDays', 'maxSize'],
+    trashcan: ['cleanoutDays', 'maxSize'],
+    staggered: ['maxAge'],
+  };
+  for (const key of versioningNumbers[versioning.type] || []) {
+    // What was never set has the default of Syncthing.
+    if (versioning.params?.[key] === undefined) continue;
+    const number = Number(versioning.params[key]);
     if (
       !Number.isFinite(number) ||
       number < (key === 'keep' ? 1 : 0) ||
       versioning.params[key] === ''
     ) {
       throw new Error(
-        key === 'keep'
-          ? 'You must keep at least one version.'
-          : 'A negative number of days does not make sense.',
+        {
+          keep: 'You must keep at least one version.',
+          maxSize:
+            'The maximum size must be a non-negative number and cannot be blank.',
+        }[key] || 'A negative number of days does not make sense.',
       );
     }
   }
@@ -466,6 +494,14 @@ export async function saveFolderEditor({
       config.defaults.ignores.lines = ignores;
     });
   }
+  value.label = (value.label || '').trim();
+  if (isNew) {
+    value.id = value.id.trim();
+    value.path = value.path.trim();
+  }
+  for (const member of value.devices || [])
+    if (member.encryptionPassword)
+      member.encryptionPassword = member.encryptionPassword.trim();
   if (!value.id.trim()) throw new Error('The folder ID cannot be blank.');
   if (!value.path.trim()) throw new Error('The folder path cannot be blank.');
   if (isNew && state.config.folders.some((item) => item.id === value.id)) {

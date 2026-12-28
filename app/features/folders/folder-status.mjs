@@ -102,12 +102,8 @@ export function recoveryActions(folder, info) {
   if (folder.paused || info?.state !== 'idle') return [];
   if (folder.type === 'sendonly' && info.needTotalItems > 0)
     return ['override'];
-  const alone = !info.needTotalItems && !info.errors;
-  if (
-    hasLocalChanges(folder, info) &&
-    !(alone && folder.type === 'receiveencrypted')
-  )
-    return ['revert'];
+  if (hasLocalChanges(folder, info))
+    return [folder.type === 'receiveonly' ? 'revert' : 'delete-unexpected'];
   return [];
 }
 

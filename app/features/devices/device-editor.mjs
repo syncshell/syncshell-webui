@@ -8,12 +8,13 @@ import {
   setValue,
 } from '../../core/config/configValues.mjs';
 
-const field = (action, path, label, type = 'text', options) => ({
+const field = (action, path, label, type = 'text', options, docs) => ({
   action,
   path,
   label,
   type,
   options,
+  docs,
 });
 
 export function deviceEditorFields(tab) {
@@ -56,6 +57,8 @@ export function deviceEditorFields(tab) {
       'numConnections',
       'Number of Connections',
       'number',
+      undefined,
+      'advanced/device-numconnections',
     ),
   ];
 }
@@ -107,6 +110,13 @@ export function deviceEditorFieldState(field, draft, myID) {
   };
 }
 
+/** Devices in this network that are not added yet. */
+export function nearbyDevices(discovered, devices) {
+  return Object.entries(discovered || {})
+    .filter(([id]) => !devices.some((device) => device.deviceID === id))
+    .map(([id, { addresses = [] }]) => ({ id, addresses }));
+}
+
 export function deviceShares(folders, deviceID) {
   return Object.fromEntries(
     folders.map((folder) => {
@@ -125,8 +135,12 @@ function applyShare(folder, deviceID, { selected, password }) {
   const member = folder.devices.find((item) => item.deviceID === deviceID);
   if (!selected)
     folder.devices = folder.devices.filter((item) => item !== member);
-  else if (member) member.encryptionPassword = password || '';
-  else folder.devices.push({ deviceID, encryptionPassword: password || '' });
+  else if (member) member.encryptionPassword = (password || '').trim();
+  else
+    folder.devices.push({
+      deviceID,
+      encryptionPassword: (password || '').trim(),
+    });
 }
 
 export async function saveDeviceEditor({

@@ -8,3 +8,8 @@
 .status-warning {
   color: var(--color-warning);
 }
+
+/* One click takes all of it. */
+.select-all {
+  user-select: all;
+}

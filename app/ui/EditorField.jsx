@@ -1,5 +1,6 @@
 import { useLocale } from '../core/locale/LocaleContext.jsx';
 import { getValue } from '../core/config/configValues.mjs';
+import { DocsLink } from './DocsLink.jsx';
 import { Tooltip } from './Tooltip.jsx';
 import { changedValue, inputValue } from './formValues.mjs';
 import {
@@ -15,6 +16,7 @@ export function EditorField({
   help,
   hasError,
   isNew,
+  isOffered,
   defaults,
   onChange,
 }) {
@@ -24,9 +26,18 @@ export function EditorField({
   if (hasError) descriptions.push('editor-error');
   const describedBy = descriptions.join(' ') || undefined;
   const id = 'editor-' + field.path;
-  const labelSuffix = help && (
-    <Tooltip icon="info" label={field.label} text={help.help} />
+  const labelSuffix = (
+    <>
+      {help && <Tooltip icon="info" label={field.label} text={help.help} />}
+      {field.docs && <DocsLink page={field.docs} about={field.label} />}
+    </>
   );
+  // Another ID than the offered one would make something that never syncs.
+  const isFixed =
+    !defaults &&
+    (isNew
+      ? isOffered && ['id', 'deviceID'].includes(field.path)
+      : ['id', 'path', 'deviceID'].includes(field.path));
 
   function control() {
     switch (field.type) {
@@ -66,6 +77,7 @@ export function EditorField({
             label={field.label}
             value={inputValue(draft, field)}
             min={0}
+            max={field.max}
             required
             describedBy={describedBy}
             disabled={field.disabled}
@@ -96,11 +108,7 @@ export function EditorField({
                   ? 'editor-groups'
                   : undefined
             }
-            readOnly={
-              !isNew &&
-              !defaults &&
-              ['id', 'path', 'deviceID'].includes(field.path)
-            }
+            readOnly={isFixed}
             onInput={(event) =>
               onChange(changedValue(field, event.currentTarget))
             }

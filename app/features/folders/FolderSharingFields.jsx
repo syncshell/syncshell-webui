@@ -1,9 +1,11 @@
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
 import { deviceName } from '../devices/device-status.mjs';
+import { ShareGroups } from '../sharing/ShareGroups.jsx';
 import { EncryptedShareField } from '../sharing/EncryptedShareField.jsx';
 
 export function FolderSharingFields({
   folder,
+  sharedAtFirst,
   devices,
   localDeviceID,
   pendingFolders,
@@ -14,27 +16,34 @@ export function FolderSharingFields({
   onPassword,
 }) {
   const { t } = useLocale();
+  const others = devices.filter((device) => device.deviceID !== localDeviceID);
 
   return (
     <>
-      <div class="action-row">
-        {[true, false].map((select) => (
-          <button
-            key={String(select)}
-            type="button"
-            class="btn btn-link btn-sm"
-            onClick={() => onSelectAll(select)}
-          >
-            {t(select ? 'Select All' : 'Deselect All')}
-          </button>
-        ))}
-      </div>
       <p class="help-block">
         {t('Select additional devices to share this folder with.')}
       </p>
-      {devices
-        .filter((device) => device.deviceID !== localDeviceID)
-        .map((device) => {
+      <ShareGroups
+        groups={[
+          {
+            label: 'Currently Shared With Devices',
+            items: others.filter(({ deviceID }) => sharedAtFirst.has(deviceID)),
+          },
+          {
+            label: 'Unshared Devices',
+            items: others.filter(
+              ({ deviceID }) => !sharedAtFirst.has(deviceID),
+            ),
+          },
+        ]}
+        onSelectAll={(selected, items) =>
+          onSelectAll(
+            selected,
+            items.map(({ deviceID }) => deviceID),
+          )
+        }
+      >
+        {(device) => {
           const member = folder.devices.find(
             (item) => item.deviceID === device.deviceID,
           );
@@ -58,7 +67,8 @@ export function FolderSharingFields({
               onPassword={(value) => onPassword(device.deviceID, value)}
             />
           );
-        })}
+        }}
+      </ShareGroups>
     </>
   );
 }

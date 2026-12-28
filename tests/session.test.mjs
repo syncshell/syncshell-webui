@@ -8,6 +8,7 @@ import {
   createInitialState,
   reduceDaemonEvent,
   reduceFolderEvent,
+  withConfig,
 } from '../app/core/session/sessionState.mjs';
 import { completionTotal } from '../app/core/session/connectionState.mjs';
 
@@ -765,4 +766,54 @@ test('a folder that waits for a device is never shown as failed on loading', asy
   });
   assert.equal(failed.model.other.errors, 1);
   assert.equal(failed.model.other.waitingItems, undefined);
+});
+
+test('a new configuration forgets folders and shares that are gone', () => {
+  const share = (more) => ({ globalBytes: 10, needBytes: 0, ...more });
+  const state = {
+    ...createInitialState(),
+    model: { kept: {}, gone: {} },
+    completion: {
+      peer: {
+        folders: {
+          kept: share({ needItems: 0, needDeletes: 0 }),
+          gone: share({ needBytes: 5, needItems: 1, needDeletes: 0 }),
+        },
+      },
+      removed: { folders: {} },
+    },
+  };
+  const next = withConfig(state, {
+    folders: [{ id: 'kept', devices: [{ deviceID: 'peer' }] }],
+    devices: [{ deviceID: 'peer' }, { deviceID: 'new' }],
+  });
+  assert.deepEqual(Object.keys(next.model), ['kept']);
+  assert.deepEqual(Object.keys(next.completion), ['peer', 'new']);
+  assert.equal(next.completion.peer.totalPercentage, 100);
+  assert.equal(next.completion.new.totalPercentage, 100);
+});
+
+test('a failed read clears when Syncthing answers again, a failed action stays', async (t) => {
+  const fixture = await createSessionFixture(t);
+  const { session, failures } = fixture;
+  failures.set('GET cluster/pending/devices', new Error('hiccup'));
+  await fixture.emit('PendingDevicesChanged', {});
+  assert.equal(fixture.state().error.message, 'hiccup');
+  await session.refresh();
+  assert.equal(fixture.state().error, null);
+
+  await fixture.emit('ConfigSaved', {
+    ...fixture.responses.config,
+    folders: [{ id: 'docs', label: 'Documents', devices: [] }],
+  });
+  failures.set('POST db/scan', new Error('folder path missing'));
+  await runReportedSessionAction(
+    () => session.rescan('docs'),
+    session.reportError,
+  );
+  await session.refresh();
+  assert.equal(fixture.state().error.message, 'Documents: folder path missing');
+  failures.delete('POST db/scan');
+  await session.rescan('docs');
+  assert.equal(fixture.state().error, null);
 });

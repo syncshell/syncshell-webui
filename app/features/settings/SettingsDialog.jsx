@@ -9,6 +9,7 @@ import { buildAdvancedConfigSections } from './advancedConfigFields.mjs';
 import { loadSettingsOptions } from './loadSettingsOptions.mjs';
 import { prepareSettingsForSave } from './prepareSettingsForSave.mjs';
 import { Dialog } from '../../ui/Dialog.jsx';
+import { DiscardQuestion } from '../../ui/DiscardQuestion.jsx';
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
 import { Tabs } from '../../ui/Tabs.jsx';
 import { DeviceEditor } from '../devices/DeviceEditor.jsx';
@@ -20,7 +21,7 @@ import {
 } from './IgnoredSettings.jsx';
 import { GeneralSettings } from './GeneralSettings.jsx';
 import { ConnectionSettings, GuiSettings } from './StandardSettings.jsx';
-import { AdvancedConfigFields } from './AdvancedConfigFields.jsx';
+import { SettingsFields } from './SettingsFields.jsx';
 
 export function SettingsDialog({
   state,
@@ -31,7 +32,7 @@ export function SettingsDialog({
 }) {
   const { t } = useLocale();
   const form = useRef();
-  const [initial] = useState(() => cloneConfig(state.config));
+  const [initial, setInitial] = useState(() => cloneConfig(state.config));
   // An emptied number would turn its field into a text field.
   const [advancedSections] = useState(() =>
     advanced ? buildAdvancedConfigSections(initial) : [],
@@ -224,7 +225,7 @@ export function SettingsDialog({
                   <details key={section.path} class="panel panel-default">
                     <summary class="panel-heading">{t(section.label)}</summary>
                     <div class="panel-body">
-                      <AdvancedConfigFields
+                      <SettingsFields
                         describedBy={error ? 'settings-error' : undefined}
                         draft={draft}
                         fields={section.fields}
@@ -260,7 +261,8 @@ export function SettingsDialog({
           api={api}
           session={session}
           onSaved={(value, lines) => {
-            setDraft((previous) => {
+            // Saved already, so it is no change to discard either.
+            const update = (previous) => {
               const next = setValue(
                 previous,
                 'defaults.' + (nested.folder ? 'folder' : 'device'),
@@ -268,7 +270,9 @@ export function SettingsDialog({
               );
               if (nested.folder) next.defaults.ignores.lines = lines;
               return next;
-            });
+            };
+            setDraft(update);
+            setInitial(update);
           }}
           onClose={() => setNested(null)}
         />
@@ -282,22 +286,10 @@ export function SettingsDialog({
         />
       )}
       {discard && (
-        <Dialog
-          title="Discard Changes"
+        <DiscardQuestion
+          onDiscard={onClose}
           onClose={() => setDiscard(false)}
-          footer={
-            <>
-              <button class="btn btn-warning" onClick={onClose}>
-                {t('Discard Changes')}
-              </button>
-              <button class="btn btn-default" onClick={() => setDiscard(false)}>
-                {t('Cancel')}
-              </button>
-            </>
-          }
-        >
-          <p>{t('Discard unsaved changes?')}</p>
-        </Dialog>
+        />
       )}
     </>
   );

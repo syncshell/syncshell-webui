@@ -54,8 +54,8 @@ export function Logs({ api, onClose }) {
               rows="20"
               readOnly
               value={content}
-              onScroll={() => {
-                const element = area.current;
+              onScroll={(event) => {
+                const element = event.currentTarget;
                 setPaused(
                   element.scrollHeight >
                     element.scrollTop + element.clientHeight + 1,

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  filesBelow,
   restoreVersionSelection,
   versionDateBounds,
 } from '../app/features/versions/versions.mjs';
@@ -18,15 +19,16 @@ test('version date bounds reject invalid and reversed ranges', () => {
   });
 });
 
-test('successful version restoration completes without reloading versions', async () => {
+test('successful version restoration first looks whether the version is there', async () => {
   const calls = [];
   const api = {
     async post(path, { body, query } = {}) {
       calls.push({ method: 'POST', path, body, query });
       return {};
     },
-    async get() {
-      throw new Error('versions should not reload after complete restoration');
+    async get(path) {
+      calls.push({ method: 'GET', path });
+      return { 'photo.jpg': [{ versionTime: '2026-09-01T12:00:00Z' }] };
     },
   };
   const selections = { 'photo.jpg': '2026-09-01T12:00:00Z' };
@@ -36,6 +38,7 @@ test('successful version restoration completes without reloading versions', asyn
   assert.equal(result.complete, true);
   assert.deepEqual(result.failures, {});
   assert.deepEqual(calls, [
+    { method: 'GET', path: 'folder/versions' },
     {
       method: 'POST',
       path: 'folder/versions',
@@ -46,7 +49,10 @@ test('successful version restoration completes without reloading versions', asyn
 });
 
 test('partial version restoration keeps failed selections and reloads', async () => {
-  const versions = { 'failed.jpg': [{ versionTime: 'later' }] };
+  const versions = {
+    'failed.jpg': [{ versionTime: 'later' }, { versionTime: 'older' }],
+    'restored.jpg': [{ versionTime: 'newer' }],
+  };
   const api = {
     async post() {
       return { 'failed.jpg': 'permission denied' };
@@ -67,4 +73,32 @@ test('partial version restoration keeps failed selections and reloads', async ()
   assert.deepEqual(result.failures, { 'failed.jpg': 'permission denied' });
   assert.deepEqual(result.selections, { 'failed.jpg': 'older' });
   assert.equal(result.versions, versions);
+});
+
+test('nothing is restored when a chosen version is gone', async () => {
+  const api = {
+    async post() {
+      throw new Error('this would move the current file away');
+    },
+    get: async () => ({ 'there.jpg': [{ versionTime: 'old' }] }),
+  };
+  const result = await restoreVersionSelection(api, 'photos', {
+    'there.jpg': 'old',
+    'gone.jpg': 'old',
+  });
+  assert.equal(result.complete, false);
+  assert.deepEqual(Object.keys(result.failures), ['gone.jpg']);
+  assert.deepEqual(result.selections, { 'there.jpg': 'old' });
+});
+
+test('a directory of versions includes what is below it', () => {
+  const groups = [
+    ['', ['a']],
+    ['sub', ['b']],
+    ['sub/deep', ['c']],
+    ['subway', ['d']],
+  ];
+  assert.deepEqual(filesBelow(groups, 'sub'), ['b', 'c']);
+  assert.deepEqual(filesBelow(groups, 'sub/deep'), ['c']);
+  assert.deepEqual(filesBelow(groups, ''), ['a', 'b', 'c', 'd']);
 });

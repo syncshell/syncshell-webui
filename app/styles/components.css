@@ -26,3 +26,50 @@
 .action-row::after {
   display: none;
 }
+
+.docs-link {
+  margin-inline-start: var(--space-3);
+  font-size: var(--text-small);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.share-group {
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-1);
+  color: inherit;
+  border-color: var(--color-border);
+  font-size: var(--text-heading);
+}
+
+:is(.share-group, .file-note, .help-block) > .btn-link {
+  color: var(--color-accent);
+}
+
+.pattern-guide {
+  font-size: var(--text-small);
+}
+
+.pattern-guide code {
+  color: inherit;
+  background-color: var(--color-surface-muted);
+}
+
+.pattern-guide > div {
+  display: grid;
+  grid-template-columns: 4em 1fr;
+  gap: var(--space-3);
+}
+
+.pattern-guide-title {
+  margin-top: var(--space-5);
+}
+
+.nearby-device {
+  display: block;
+  max-width: 100%;
+  padding-inline: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}

@@ -1,3 +1,13 @@
+// Where Syncthing's documentation explains an option.
+function docsPage(path, key) {
+  const [section, kind] = path.split('.');
+  const name =
+    section === 'defaults'
+      ? { ignores: 'defaults.ignores' }[kind] || kind
+      : { folders: 'folder', devices: 'device' }[section] || section;
+  return `users/config#config-option-${name}.${key.toLowerCase()}`;
+}
+
 export function buildAdvancedConfigSections(config) {
   const sections = [
     { label: 'GUI', path: 'gui' },
@@ -30,6 +40,7 @@ export function buildAdvancedConfigSections(config) {
         {
           path: path + '.' + key,
           label: key.replace(/([a-z])([A-Z])/g, '$1 $2'),
+          docs: docsPage(path, key),
           required: typeof value === 'number',
           type:
             key === 'lines'

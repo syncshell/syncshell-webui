@@ -1,4 +1,5 @@
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
+import { DocsLink } from '../../ui/DocsLink.jsx';
 import { SettingsFields } from './SettingsFields.jsx';
 
 export function GeneralSettings({
@@ -72,6 +73,7 @@ export function GeneralSettings({
       </div>
       <div class="form-group">
         <label for="settings-upgrades">{t('Automatic upgrades')}</label>
+        <DocsLink page="users/releases" about="Automatic upgrades" />
         {options.upgrade ? (
           <select
             id="settings-upgrades"

@@ -1,5 +1,5 @@
 import { desktopActions } from '../client/desktop.mjs';
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { createSyncthingApi } from './core/http/syncthingApi.mjs';
 import { runReportedSessionAction } from './core/session/createSession.mjs';
 import { dataMoves } from './core/session/connectionState.mjs';
@@ -28,6 +28,7 @@ import { LocaleContext } from './core/locale/LocaleContext.jsx';
 import { Icon } from './ui/Icon.jsx';
 import { DashboardTabs } from './shell/DashboardTabs.jsx';
 import { MainNavigation } from './shell/MainNavigation.jsx';
+import { showTabIcon, tabState } from './shell/tabIcon.mjs';
 const desktop = desktopActions();
 
 export function App() {
@@ -40,6 +41,7 @@ export function App() {
   const [locale, setLocale] = useState({ t: translator({}), locale: 'en' });
   const [activeTab, setActiveTab] = useState('files');
   const [action, setAction] = useState(null);
+  const [askUsage, setAskUsage] = useState(false);
   const [usesMetricRates, setUsesMetricRates] = useState(false);
   const self = state.config.devices.find(
     (device) => device.deviceID === state.system.myID,
@@ -71,7 +73,8 @@ export function App() {
         if (next.type === 'add-folder') {
           next = await prepareFolderEditorAction(api, state, next);
         }
-        if (next.type === 'changes') await session.refreshGlobalChanges();
+        if (next.type === 'changes')
+          session.refreshGlobalChanges().catch(session.reportError);
         setAction(next);
       } catch (error) {
         session.reportError(error);
@@ -79,6 +82,12 @@ export function App() {
     },
     [api, session, state],
   );
+  const openedReady = useRef(false);
+  useEffect(() => {
+    if (!state.ready || openedReady.current) return;
+    openedReady.current = true;
+    setAskUsage(needsUsageConsent(state));
+  }, [state]);
   useEffect(() => {
     if (!state.ready) return;
     const launch = desktop?.takeLaunchAction?.();
@@ -132,6 +141,8 @@ export function App() {
       // Storage can be unavailable in restricted browser contexts.
     }
   }, [applyLocale, session]);
+  const icon = tabState(state, cards);
+  useEffect(() => showTabIcon(icon), [icon]);
   useEffect(() => {
     document.title = name + ' | Syncshell';
   }, [name]);
@@ -158,7 +169,18 @@ export function App() {
             {state.error &&
               !['restart', 'shutdown', 'upgrade'].includes(action?.type) && (
                 <div class="alert alert-danger" role="alert">
-                  {state.error.message}
+                  <button
+                    class="close"
+                    aria-label={t('Close')}
+                    onClick={session.clearError}
+                  >
+                    <Icon name="x" />
+                  </button>
+                  {state.online || !state.loaded
+                    ? state.error.message
+                    : t(
+                        'No connection to Syncthing. This is the last known state; trying again.',
+                      )}
                 </div>
               )}
             {!state.configInSync && (
@@ -413,13 +435,13 @@ export function App() {
           onClose={() => setAction(null)}
         />
       )}
-      {needsUsageConsent(state) && (
+      {askUsage && (
         <UsageReport
           api={api}
           session={session}
           state={state}
           consent
-          onClose={() => {}}
+          onClose={() => setAskUsage(false)}
         />
       )}
     </LocaleContext.Provider>

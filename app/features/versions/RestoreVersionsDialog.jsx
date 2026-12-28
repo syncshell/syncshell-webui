@@ -6,6 +6,7 @@ import {
   selectVersions,
   selectedVersions,
   versionActions,
+  filesBelow,
   restoreVersionSelection,
 } from './versions.mjs';
 import { timestamp, unitPrefixed } from '../../../client/format.mjs';
@@ -111,7 +112,9 @@ export function RestoreVersionsDialog({ api, folder, onClose }) {
             <summary>
               <Icon name="folder" /> {parent || folder.label || folder.id}
             </summary>
-            <div class="action-row">{massActions(files)}</div>
+            <div class="action-row">
+              {massActions(filesBelow(groups, parent))}
+            </div>
             {files.map((file, index) => (
               <div
                 key={file.path}
@@ -172,7 +175,9 @@ export function RestoreVersionsDialog({ api, folder, onClose }) {
       large
       onClose={onClose}
       onCancel={() => {
-        if (!busy) onClose();
+        if (busy) return;
+        if (confirm) setConfirm(false);
+        else onClose();
       }}
       footer={
         confirm ? (
@@ -225,7 +230,7 @@ export function RestoreVersionsDialog({ api, folder, onClose }) {
               {Object.entries(errors).map(([path, message]) => (
                 <tr key={path}>
                   <td class="word-break-all">{path}</td>
-                  <td class="word-break-all text-danger">{message}</td>
+                  <td class="word-break-all text-danger">{t(message)}</td>
                 </tr>
               ))}
             </tbody>

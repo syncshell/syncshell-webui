@@ -2,6 +2,7 @@ import { useRef, useState } from 'preact/hooks';
 import { Dialog } from '../../ui/Dialog.jsx';
 import { Icon } from '../../ui/Icon.jsx';
 import { Tabs } from '../../ui/Tabs.jsx';
+import { DiscardQuestion } from '../../ui/DiscardQuestion.jsx';
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
 import { cloneConfig } from '../../core/config/configValues.mjs';
 import { EditorField } from '../../ui/EditorField.jsx';
@@ -13,6 +14,7 @@ import {
   deviceEditorFieldState,
   deviceEditorFields,
   deviceShares,
+  nearbyDevices,
   reduceDeviceDraft,
   saveDeviceEditor,
 } from './device-editor.mjs';
@@ -38,6 +40,20 @@ export function DeviceEditor({
   const form = useRef();
   // Only what was touched here, so shares added elsewhere stay.
   const [editedShares, setEditedShares] = useState({});
+  const [touched, setTouched] = useState(false);
+  const [discard, setDiscard] = useState(false);
+  const [sharedAtFirst] = useState(
+    () =>
+      new Set(
+        Object.entries(deviceShares(state.config.folders, draft.deviceID))
+          .filter(([, share]) => share.selected)
+          .map(([id]) => id),
+      ),
+  );
+  const nearby =
+    isNew && !action.pending
+      ? nearbyDevices(state.discoveryCache, state.config.devices)
+      : [];
   const shares = {
     ...deviceShares(state.config.folders, draft.deviceID),
     ...editedShares,
@@ -63,28 +79,34 @@ export function DeviceEditor({
     ? 'Edit Device Defaults'
     : (isNew ? 'Add ' : 'Edit ') + 'Device';
 
+  function touch() {
+    setTouched(true);
+    setError('');
+  }
+
   function updateField(field, value) {
+    touch();
     setDraft((previous) =>
       reduceDeviceDraft(previous, { type: field.action, value }),
     );
   }
 
   function updateShare(id, property, value) {
+    touch();
     setEditedShares((previous) => ({
       ...previous,
       [id]: { ...shares[id], ...previous[id], [property]: value },
     }));
   }
 
-  function selectAllFolders(selected) {
-    setEditedShares(
-      Object.fromEntries(
-        Object.entries(shares).map(([id, share]) => [
-          id,
-          { ...share, selected },
-        ]),
+  function selectAllFolders(selected, ids) {
+    touch();
+    setEditedShares((previous) => ({
+      ...previous,
+      ...Object.fromEntries(
+        ids.map((id) => [id, { ...shares[id], ...previous[id], selected }]),
       ),
-    );
+    }));
   }
 
   async function save() {
@@ -112,7 +134,9 @@ export function DeviceEditor({
   }
 
   function cancel() {
-    if (!busy) onClose();
+    if (busy) return;
+    if (touched) setDiscard(true);
+    else onClose();
   }
 
   const footer = (
@@ -183,6 +207,7 @@ export function DeviceEditor({
             {tab === 'Sharing' ? (
               <DeviceSharingFields
                 device={draft}
+                sharedAtFirst={sharedAtFirst}
                 folders={state.config.folders}
                 pendingFolders={state.pendingFolders}
                 completion={state.completion}
@@ -193,7 +218,7 @@ export function DeviceEditor({
             ) : (
               <>
                 {tab === 'General' && !defaults && (
-                  <ShareDeviceIdentity device={draft} api={api} />
+                  <ShareDeviceIdentity device={draft} api={api} withCode />
                 )}
                 {fields.map((field) => (
                   <div class="form-group" key={field.path}>
@@ -203,9 +228,26 @@ export function DeviceEditor({
                       help={deviceFieldHelp[field.label]}
                       hasError={Boolean(error)}
                       isNew={isNew}
+                      isOffered={!!action.pending}
                       defaults={defaults}
                       onChange={(value) => updateField(field, value)}
                     />
+                    {field.path === 'deviceID' && nearby.length > 0 && (
+                      <div class="help-block">
+                        {t('Nearby devices')}:{' '}
+                        {nearby.map(({ id, addresses }) => (
+                          <button
+                            key={id}
+                            type="button"
+                            class="btn btn-link nearby-device"
+                            title={addresses.join(', ')}
+                            onClick={() => updateField(field, id)}
+                          >
+                            {id}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
               </>
@@ -213,6 +255,12 @@ export function DeviceEditor({
           </div>
         </form>
       </Dialog>
+      {discard && (
+        <DiscardQuestion
+          onDiscard={onClose}
+          onClose={() => setDiscard(false)}
+        />
+      )}
       {removing && (
         <ConfirmManagementAction
           action={{ type: 'remove-device', device: draft }}

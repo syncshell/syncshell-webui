@@ -1,5 +1,6 @@
 import { getValue } from '../../core/config/configValues.mjs';
 import { inputValue, changedValue } from '../../ui/formValues.mjs';
+import { DocsLink } from '../../ui/DocsLink.jsx';
 import {
   CheckboxFormControl,
   MultilineFormControl,
@@ -10,18 +11,24 @@ import {
 
 function FormControl({ describedBy, draft, field, onChange }) {
   const id = 'config-' + field.path;
+  const labelSuffix = field.docs && (
+    <DocsLink page={field.docs} about={field.label} />
+  );
   switch (field.type) {
     case 'checkbox':
       return (
-        <CheckboxFormControl
-          id={id}
-          label={field.label}
-          checked={!!getValue(draft, field.path)}
-          describedBy={describedBy}
-          onChange={(event) =>
-            onChange(field.path, event.currentTarget.checked)
-          }
-        />
+        <>
+          <CheckboxFormControl
+            id={id}
+            label={field.label}
+            checked={!!getValue(draft, field.path)}
+            describedBy={describedBy}
+            onChange={(event) =>
+              onChange(field.path, event.currentTarget.checked)
+            }
+          />
+          {labelSuffix}
+        </>
       );
     case 'select':
       return (
@@ -30,6 +37,7 @@ function FormControl({ describedBy, draft, field, onChange }) {
           label={field.label}
           value={inputValue(draft, field)}
           options={field.options}
+          labelSuffix={labelSuffix}
           describedBy={describedBy}
           onChange={(event) => onChange(field.path, event.currentTarget.value)}
         />
@@ -40,6 +48,7 @@ function FormControl({ describedBy, draft, field, onChange }) {
           id={id}
           label={field.label}
           value={(getValue(draft, field.path) || []).join('\n')}
+          labelSuffix={labelSuffix}
           describedBy={describedBy}
           onInput={(event) =>
             onChange(field.path, event.currentTarget.value.split('\n'))
@@ -52,6 +61,7 @@ function FormControl({ describedBy, draft, field, onChange }) {
           id={id}
           label={field.label}
           min={field.min}
+          labelSuffix={labelSuffix}
           required={field.required}
           describedBy={describedBy}
           value={inputValue(draft, field)}
@@ -66,6 +76,8 @@ function FormControl({ describedBy, draft, field, onChange }) {
           id={id}
           label={field.label}
           type={field.type}
+          disabled={field.disabled}
+          labelSuffix={labelSuffix}
           required={field.required}
           describedBy={describedBy}
           value={inputValue(draft, field)}

@@ -8,7 +8,7 @@ import {
 
 export function useConflictGroups({
   api,
-  folders,
+  folders: configured,
   active,
   ready,
   hostActions,
@@ -23,6 +23,8 @@ export function useConflictGroups({
   const [access, setAccess] = useState({});
   const [desktopError, setDesktopError] = useState('');
   const controller = useRef();
+  // Syncthing does not list the files of a paused folder.
+  const folders = configured.filter((folder) => !folder.paused);
   const folderKey = folders.map((folder) => folder.id).join('|');
 
   useEffect(() => {

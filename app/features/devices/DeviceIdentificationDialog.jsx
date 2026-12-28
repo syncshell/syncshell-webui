@@ -1,7 +1,7 @@
 import { Dialog } from '../../ui/Dialog.jsx';
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
 import { deviceName } from './device-status.mjs';
-import { ShareDeviceIdentity } from './ShareDeviceIdentity.jsx';
+import { DeviceCode, ShareDeviceIdentity } from './ShareDeviceIdentity.jsx';
 
 export function DeviceIdentificationDialog({ api, device, onClose }) {
   const { t } = useLocale();
@@ -15,15 +15,9 @@ export function DeviceIdentificationDialog({ api, device, onClose }) {
     >
       <div class="text-center">
         <div class="well well-sm text-monospace">
-          <strong>{device.deviceID}</strong>
+          <strong class="select-all">{device.deviceID}</strong>
         </div>
-        <img
-          class="img-thumbnail"
-          src={'qr/?text=' + encodeURIComponent(device.deviceID)}
-          height="328"
-          width="328"
-          alt={t('QR code')}
-        />
+        <DeviceCode id={device.deviceID} />
         <ShareDeviceIdentity device={device} api={api} />
       </div>
     </Dialog>
