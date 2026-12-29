@@ -95,6 +95,70 @@ https://github.com/user-attachments/assets/682cdc81-91f2-418d-b400-4072d350cd71
 - **Dark and light themes:** with the plugin, also the colors of your desktop
 - **Your language:** 17 of them, see [below](#language)
 
+## Flavors
+
+One Web UI in many looks. It has its own, called modern, in light and dark.
+Opened through the [Syncshell plugin](https://github.com/syncshell/syncshell),
+it also takes the colors of your desktop. The third picture is Syncthing's own
+page for comparison.
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h4>Modern, light</h4>
+      <a href="assets/flavors/modern-light.png">
+        <img src="assets/flavors/modern-light.png" width="100%"
+          alt="The Web UI in its own light look">
+      </a>
+    </td>
+    <td width="33%" valign="top">
+      <h4>Modern, dark</h4>
+      <a href="assets/flavors/modern-dark.png">
+        <img src="assets/flavors/modern-dark.png" width="100%"
+          alt="The Web UI in its own dark look">
+      </a>
+    </td>
+    <td width="33%" valign="top">
+      <h4>Syncthing's own</h4>
+      <a href="assets/flavors/syncthing.png">
+        <img src="assets/flavors/syncthing.png" width="100%"
+          alt="Syncthing's Web UI with folders on the left and devices on the right">
+      </a>
+    </td>
+  </tr>
+</table>
+
+More flavors are on the
+[website](https://syncshell.io/docs/web/comparison/#flavors).
+
+## Compared with Syncthing's Web UI
+
+Both use the same API of Syncthing. What is different here:
+
+- **Clearer layout:** files and folders sit side by side on wide screens and
+  stack on smaller ones. Current activity stays visible; configuration and
+  details fold away.
+- **Resolve sync conflicts (beta):** a tab lists the conflict files of all
+  folders. Autoresolve gives a conflict copy its original name back if that name
+  is free, and never overwrites a file.
+- **Notifications:** a tab of their own instead of boxes above everything. Its
+  dot has the color of the most urgent message and goes when all are answered.
+- **Smaller frontend:** the small [Preact](https://github.com/preactjs/preact)
+  replaces [AngularJS, whose support ended in 2022](https://angularjs.org/), and
+  most of the old JavaScript libraries are gone.
+
+In numbers, next to the Web UI of
+[Syncthing v2.1.3](https://github.com/syncthing/syncthing/releases/tag/v2.1.3):
+
+| Measure                        | Syncthing v2.1.3 | Syncshell 0.1.9 | Reduction |
+| ------------------------------ | ---------------- | --------------- | --------- |
+| Readable source + vendor (LOC) | 53,096           | 19,942          | 62%       |
+| HTML/CSS/JS assets             | 2.79 MB          | 0.51 MB         | 82%       |
+| Whole Web UI assets            | 6.58 MB          | 2.12 MB         | 68%       |
+
+Lines are counted without blanks, comments and translations, sizes are
+uncompressed. The whole Web UI includes translations, fonts and images.
+
 ## Install a release
 
 Download the archive and its `.sha256` file from this repository's releases.
@@ -170,6 +234,11 @@ those fill the template, and the contrast suite covers Dux Shell's default
 theme. The plugin's Go bridge provides optional local file actions. Without a
 plugin grant, ordinary Syncthing operations remain available and local file
 actions report unavailable access.
+
+Open the page through the plugin's **Web UI** button to use them. Syncthing and
+the desktop have to run as the same user. Containers, tunnels, relative paths
+and symlinked paths are not supported, and permission errors leave files
+unchanged. If the buttons stop working, open the page through the plugin again.
 
 This is a third-party Syncthing interface. Original authors and dependency
 licenses remain credited in About and in the release.
