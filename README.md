@@ -41,7 +41,7 @@ and synchronization; the release carries all frontend assets.
   </tr>
 </table>
 
-The pictures show invented data in the Nord theme of Omarchy.
+The pictures show invented data in the Nord theme.
 
 ## Install a release
 
