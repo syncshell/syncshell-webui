@@ -81,12 +81,7 @@ everything else: no other server, no CDN.
 
 Files, a sync conflict, a new folder, devices, themes and languages.
 
-<p align="center">
-  <a href="https://syncshell.io/media/web/demo-2026-12-29.mp4">
-    <img src="assets/demo.webp" width="100%"
-      alt="Video: files, a sync conflict, a new folder, devices, themes and languages">
-  </a>
-</p>
+https://github.com/user-attachments/assets/682cdc81-91f2-418d-b400-4072d350cd71
 
 ## What you get
 
