@@ -1,8 +1,44 @@
-# Syncshell Web
+<h1 align="center">Syncshell Web UI</h1>
 
-A Preact interface served by Syncthing itself. Use it independently or through
-the Syncshell Quickshell plugin. Syncthing supplies authentication, REST, events
-and synchronization; the release carries all frontend assets.
+<p align="center">
+  <a href="https://github.com/syncshell/syncshell-webui/actions/workflows/release.yml">
+    <img
+      alt="CI"
+      src="https://img.shields.io/github/actions/workflow/status/syncshell/syncshell-webui/release.yml?branch=main&amp;style=flat-square&amp;logo=github&amp;logoColor=white&amp;label=CI&amp;labelColor=2e3440"
+    ></a>
+  <a href="https://github.com/syncshell/syncshell-webui/releases">
+    <img
+      alt="Latest version"
+      src="https://img.shields.io/github/v/tag/syncshell/syncshell-webui?sort=semver&amp;style=flat-square&amp;label=version&amp;logo=git&amp;logoColor=white&amp;labelColor=2e3440&amp;color=5e81ac"
+    ></a>
+  <a href="#language">
+    <img
+      alt="17 languages"
+      src="https://img.shields.io/badge/languages-17-9ece6a?style=flat-square&amp;logo=googletranslate&amp;logoColor=white&amp;labelColor=2e3440"
+    ></a>
+  <a href="https://github.com/syncthing/syncthing/releases/tag/v2.1.3">
+    <img
+      alt="Tested with Syncthing ≥ v2.1.3"
+      src="https://img.shields.io/badge/tested%20Syncthing-%E2%89%A5%20v2.1.3-26b6db?style=flat-square&amp;logo=syncthing&amp;logoColor=white&amp;labelColor=2e3440"
+    ></a>
+  <a href="LICENSE">
+    <img
+      alt="License"
+      src="https://img.shields.io/github/license/syncshell/syncshell-webui?label=license&amp;style=flat-square&amp;logo=opensourceinitiative&amp;logoColor=white&amp;labelColor=2e3440&amp;color=ebcb8b"
+    ></a>
+</p>
+
+Syncshell Web UI is a web interface for
+[Syncthing](https://github.com/syncthing/syncthing), served by Syncthing itself.
+It shows every file with its state, finds sync conflicts, answers notifications,
+and manages folders, devices, and settings. It works with any Syncthing, on its
+own or with the [Syncshell plugin](https://github.com/syncshell/syncshell).
+
+It belongs to the [Syncshell family](https://syncshell.io), like the
+[desktop app](https://github.com/syncshell/syncshell-gui) and the
+[TUI](https://github.com/syncshell/syncshell-tui), but does not need them.
+Syncthing supplies the login and the synchronization, and the release carries
+everything else: no other server, no CDN.
 
 ![Files with their sync state on the left, folders with their activity on the right](assets/overview.png)
 
@@ -43,16 +79,26 @@ and synchronization; the release carries all frontend assets.
 
 The pictures show invented data in the Nord theme.
 
+- **Every file with its state:** browse and search all folders, and see the
+  version here beside the latest one
+- **Sync conflicts (beta):** current files beside their conflict copies. With
+  the plugin, open them, or get a lost file back from its copy
+- **Notifications:** new devices, offered folders, and messages in one place
+- **Careful:** saves only what you changed, and asks before it removes a folder
+  or drops what you typed
+- **Dark and light themes:** with the plugin, also the colors of your desktop
+- **Your language:** 17 of them, see [below](#language)
+
 ## Install a release
 
 Download the archive and its `.sha256` file from this repository's releases.
 Verify and unpack them in a working directory:
 
 ```sh
-sha256sum --check syncshell-webui-v0.1.2.tar.gz.sha256
-tar -xzf syncshell-webui-v0.1.2.tar.gz
+sha256sum --check syncshell-webui-v0.1.9.tar.gz.sha256
+tar -xzf syncshell-webui-v0.1.9.tar.gz
 syncthing paths
-bash syncshell-webui-v0.1.2/install.sh /absolute/gui-override-directory
+bash syncshell-webui-v0.1.9/install.sh /absolute/gui-override-directory
 ```
 
 Use the **GUI override directory** reported for the Syncthing instance you
