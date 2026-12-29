@@ -56,6 +56,11 @@
   background-color: #b62516;
 }
 
+/* The button is darker while it is used, and white fits better then. */
+.btn-primary:where(:not(:hover, :focus, .focus, :active, .active)) {
+  color: var(--color-text-strong);
+}
+
 .panel-progress {
   background: #3498db;
 }

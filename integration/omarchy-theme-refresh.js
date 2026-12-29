@@ -17,6 +17,29 @@
     }, 0);
   }
 
+  function contrast(one, other) {
+    var light = Math.max(luminance(one), luminance(other));
+    var dark = Math.min(luminance(one), luminance(other));
+    return (light + 0.05) / (dark + 0.05);
+  }
+
+  // The palette's own colors come first, then white and nearly black.
+  function accentText(accent, colors) {
+    var candidates = colors.slice(0, 3).concat([
+      { css: '#ffffff', rgb: [1, 1, 1] },
+      { css: '#141111', rgb: [20 / 255, 17 / 255, 17 / 255] },
+    ]);
+    var readable = candidates.find(function (color) {
+      return contrast(color.rgb, accent.rgb) >= 4.5;
+    });
+    if (readable) return readable.css;
+    return candidates.reduce(function (best, color) {
+      return contrast(color.rgb, accent.rgb) > contrast(best.rgb, accent.rgb)
+        ? color
+        : best;
+    }).css;
+  }
+
   function semanticPair(fill, colors, palette) {
     // Everforest keeps page labels readable by lightening danger interactions.
     var pageLabels = palette === 'everforest' && fill.name === 'danger';
@@ -108,7 +131,7 @@
       'danger',
     ];
     var palette = style.getPropertyValue('--omarchy-palette').trim();
-    var colors = names.map(function (name) {
+    function read(name) {
       // Native alternate swatches separate otherwise similar filled roles.
       var source = name;
       if (palette === 'lumon' && name === 'success') source = 'info';
@@ -127,7 +150,12 @@
             return parseInt(hex, 16) / 255;
           }),
       };
-    });
+    }
+    var colors = names.map(read);
+    root.style.setProperty(
+      '--color-accent-text',
+      accentText(read('accent'), colors),
+    );
     colors.slice(-3).forEach(function (fill) {
       var pair = semanticPair(fill, colors, palette);
       root.style.setProperty('--color-' + fill.name + '-text', pair.text);

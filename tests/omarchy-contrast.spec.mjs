@@ -704,6 +704,17 @@ for (const [name, palette, scheme] of Object.entries(palettes).flatMap(
         .join('');
       document.body.prepend(gallery);
     });
+    await page.evaluate(() => {
+      const button = document.createElement('button');
+      button.className = 'btn btn-primary';
+      button.textContent = 'Save';
+      document.querySelector('#omarchy-contrast').append(button);
+    });
+    const main = page.locator('#omarchy-contrast > .btn-primary');
+    await expect(main).toHaveCSS('background-color', rgb(palette.accent));
+    expect(await contrast(main)).toBeGreaterThanOrEqual(4.5);
+    await main.hover();
+    expect(await contrast(main)).toBeGreaterThanOrEqual(4.5);
     for (const tone of ['success', 'warning', 'danger']) {
       const card = page.locator(`#omarchy-contrast [data-tone=${tone}]`);
       const button = card.locator(':scope > button');

@@ -141,6 +141,10 @@ li.hidden-xs:hover,
   background-color: {{accent}};
 }
 
+.btn-primary {
+  color: var(--color-accent-text, #fff);
+}
+
 .progress-bar-success {
   background-color: {{green}};
 }
