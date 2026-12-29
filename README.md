@@ -77,7 +77,18 @@ everything else: no other server, no CDN.
   </tr>
 </table>
 
-The pictures show invented data in the Nord theme.
+## Demo video
+
+Files, a sync conflict, a new folder, devices, themes and languages.
+
+<p align="center">
+  <a href="https://syncshell.io/media/web/demo-2026-12-29.mp4">
+    <img src="assets/demo.webp" width="100%"
+      alt="Video: files, a sync conflict, a new folder, devices, themes and languages">
+  </a>
+</p>
+
+## What you get
 
 - **Every file with its state:** browse and search all folders, and see the
   version here beside the latest one
