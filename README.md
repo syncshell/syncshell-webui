@@ -85,10 +85,11 @@ https://github.com/user-attachments/assets/682cdc81-91f2-418d-b400-4072d350cd71
 
 ## What you get
 
-- **Every file with its state:** browse and search all folders, and see the
-  version here beside the latest one
-- **Sync conflicts (beta):** current files beside their conflict copies. With
-  the plugin, open them, or get a lost file back from its copy
+- **Every file with its state:** browse and search all folders, see the version
+  here beside the latest one, and how much of it has arrived
+- **Sync conflicts (beta):** current files beside their conflict copies, and
+  their number on the tab. With the plugin, open them, or get a lost file back
+  from its copy
 - **Notifications:** new devices, offered folders, and messages in one place
 - **Careful:** saves only what you changed, and asks before it removes a folder
   or drops what you typed
@@ -150,11 +151,11 @@ Both use the same API of Syncthing. What is different here:
 In numbers, next to the Web UI of
 [Syncthing v2.1.3](https://github.com/syncthing/syncthing/releases/tag/v2.1.3):
 
-| Measure                        | Syncthing v2.1.3 | Syncshell 0.1.9 | Reduction |
+| Measure                        | Syncthing v2.1.3 | Syncshell 0.2.1 | Reduction |
 | ------------------------------ | ---------------- | --------------- | --------- |
-| Readable source + vendor (LOC) | 53,096           | 19,942          | 62%       |
-| HTML/CSS/JS assets             | 2.79 MB          | 0.51 MB         | 82%       |
-| Whole Web UI assets            | 6.58 MB          | 2.12 MB         | 68%       |
+| Readable source + vendor (LOC) | 53,096           | 20,285          | 62%       |
+| HTML/CSS/JS assets             | 2.79 MB          | 0.39 MB         | 86%       |
+| Whole Web UI assets            | 6.58 MB          | 1.98 MB         | 70%       |
 
 Lines are counted without blanks, comments and translations, sizes are
 uncompressed. The whole Web UI includes translations, fonts and images.
@@ -165,10 +166,10 @@ Download the archive and its `.sha256` file from this repository's releases.
 Verify and unpack them in a working directory:
 
 ```sh
-sha256sum --check syncshell-webui-v0.2.0.tar.gz.sha256
-tar -xzf syncshell-webui-v0.2.0.tar.gz
+sha256sum --check syncshell-webui-v0.2.1.tar.gz.sha256
+tar -xzf syncshell-webui-v0.2.1.tar.gz
 syncthing paths
-bash syncshell-webui-v0.2.0/install.sh /absolute/gui-override-directory
+bash syncshell-webui-v0.2.1/install.sh /absolute/gui-override-directory
 ```
 
 Use the **GUI override directory** reported for the Syncthing instance you
