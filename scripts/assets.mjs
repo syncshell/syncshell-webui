@@ -3,7 +3,16 @@ import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const output = resolve(root, 'dist');
-await cp(resolve(root, 'static'), output, { recursive: true });
+// Vite has the styles in its own file already, and the text is for translators.
+const notShipped = [
+  'static/vendor/bootstrap/css',
+  'static/assets/css/overrides.css',
+  'static/assets/lang/README.txt',
+].map((path) => resolve(root, path));
+await cp(resolve(root, 'static'), output, {
+  recursive: true,
+  filter: (path) => !notShipped.includes(path),
+});
 await cp(
   resolve(root, 'LICENSE.syncthing'),
   resolve(output, 'LICENSE.syncthing'),
