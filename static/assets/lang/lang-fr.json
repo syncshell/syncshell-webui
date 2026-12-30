@@ -793,6 +793,11 @@
   "You should never add or change anything locally in a \"{%receiveEncrypted%}\" folder.": "Vous ne devriez jamais ajouter ou modifier localement le contenu d'un partage de type \"{{receiveEncrypted}}\".",
   "Your email app should open to let you choose the recipient and send it from your own address.": "Votre application de courriels devrait s'ouvrir pour vous laisser choisir le ou les destinataires et l'envoyer de votre part.",
   "Your SMS app should open to let you choose the recipient and send it from your own number.": "Votre application de SMS devrait s'ouvrir pour vous laisser choisir le ou les destinataires et l'envoyer de votre part.",
+  "{%count%} conflict": "{%count%} conflit",
+  "{%count%} conflicts": {
+    "one": "{%count%} conflit",
+    "other": "{%count%} conflits"
+  },
   "{%count%} item changed only here": "{%count%} élément modifié uniquement ici",
   "{%count%} item failed": "{%count%} élément en échec",
   "{%count%} item out of sync": "{%count%} élément non synchronisé",

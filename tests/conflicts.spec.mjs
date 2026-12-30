@@ -60,6 +60,39 @@ async function deferScan(page, failed = false) {
   };
 }
 
+test('the tab and the folder card say how many files have a conflict', async ({
+  page,
+  syncthing,
+}) => {
+  syncthing.configure({ model: { state: 'idle', sequence: 1 } });
+  let copies = ['a', 'b'];
+  await page.route('**/rest/db/browse?*', (route) =>
+    route.fulfill({
+      json: copies.map((name) => ({
+        name: `${name}.sync-conflict-20260908-120000-ABCDEFG.txt`,
+        type: 'FILE_INFO_TYPE_FILE',
+      })),
+    }),
+  );
+  await page.goto('/');
+  const tab = page.getByRole('tab', { name: 'Resolve sync conflicts' });
+  const card = page.getByRole('button', { name: /Folder under test/ });
+  await expect(tab).toContainText('2');
+  await expect(card).toContainText('2 conflicts');
+
+  copies = [];
+  await syncthing.emitEvent({
+    id: 2,
+    type: 'FolderSummary',
+    data: {
+      folder: 'test-folder',
+      summary: { state: 'idle', sequence: 2, globalFiles: 1 },
+    },
+  });
+  await expect(tab).not.toContainText('2', { timeout: 9000 });
+  await expect(card).not.toContainText('conflict');
+});
+
 test('rechecking all conflicts shows activity until the scan completes', async ({
   page,
   syncthing,

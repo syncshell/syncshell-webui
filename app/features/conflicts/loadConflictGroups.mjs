@@ -40,6 +40,20 @@ function* filePaths(nodes, parent = '') {
   }
 }
 
+/** How many files have a conflict, by their names alone, in one request. */
+export async function countFolderConflicts(api, folder, signal) {
+  const tree = await api.get('db/browse', {
+    query: { folder: folder.id },
+    signal,
+  });
+  const originals = new Set();
+  for (const path of filePaths(tree)) {
+    const original = originalPath(path);
+    if (original) originals.add(original);
+  }
+  return originals.size;
+}
+
 export async function loadFolderConflictGroups(
   api,
   folder,

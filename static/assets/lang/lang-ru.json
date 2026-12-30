@@ -793,6 +793,13 @@
   "You should never add or change anything locally in a \"{%receiveEncrypted%}\" folder.": "Не добавляйте и не изменяйте ничего локально в папке «{{receiveEncrypted}}».",
   "Your email app should open to let you choose the recipient and send it from your own address.": "Ваше почтовое приложение должно открыться, чтобы вы могли выбрать получателя и отправителя со своего адреса.",
   "Your SMS app should open to let you choose the recipient and send it from your own number.": "Должно открыться приложение SMS, где вы сможете выбрать получателя и отправителя со своего номера.",
+  "{%count%} conflict": "{%count%} конфликт",
+  "{%count%} conflicts": {
+    "one": "{%count%} конфликт",
+    "few": "{%count%} конфликта",
+    "many": "{%count%} конфликтов",
+    "other": "{%count%} конфликта"
+  },
   "{%count%} item changed only here": "{%count%} объект изменён только здесь",
   "{%count%} item failed": "{%count%} объект с ошибкой",
   "{%count%} item out of sync": "{%count%} объект не синхронизирован",

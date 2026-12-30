@@ -793,6 +793,10 @@
   "You should never add or change anything locally in a \"{%receiveEncrypted%}\" folder.": "Anda sebaiknya tidak pernah menambah atau mengubah apapun secara lokal dalam folder \"{{receiveEncrypted}}\".",
   "Your email app should open to let you choose the recipient and send it from your own address.": "Aplikasi email Anda akan terbuka untuk memungkinkan Anda memilih penerima dan mengirimkannya dari alamat Anda sendiri.",
   "Your SMS app should open to let you choose the recipient and send it from your own number.": "Aplikasi SMS Anda akan terbuka untuk memungkinkan Anda memilih penerima dan mengirimkannya dari nomor Anda sendiri.",
+  "{%count%} conflict": "{%count%} konflik",
+  "{%count%} conflicts": {
+    "other": "{%count%} konflik"
+  },
   "{%count%} item changed only here": "{%count%} berkas hanya diubah di sini",
   "{%count%} item failed": "{%count%} berkas gagal",
   "{%count%} item out of sync": "{%count%} berkas tidak sinkron",

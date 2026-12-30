@@ -793,6 +793,11 @@
   "You should never add or change anything locally in a \"{%receiveEncrypted%}\" folder.": "\"{{receiveEncrypted}}\" klasörüne yerel olarak hiçbir şey eklememeli veya değiştirmemelisiniz.",
   "Your email app should open to let you choose the recipient and send it from your own address.": "Alıcıyı seçmenize ve kendi adresinizden göndermenize izin vermek için e-posta uygulamanız açılmalıdır.",
   "Your SMS app should open to let you choose the recipient and send it from your own number.": "Alıcıyı seçmenize ve kendi numaranızdan göndermenize izin vermek için SMS uygulamanız açılmalıdır.",
+  "{%count%} conflict": "{%count%} çakışma",
+  "{%count%} conflicts": {
+    "one": "{%count%} çakışma",
+    "other": "{%count%} çakışma"
+  },
   "{%count%} item changed only here": "{%count%} öğe yalnızca burada değiştirildi",
   "{%count%} item failed": "{%count%} öğe başarısız oldu",
   "{%count%} item out of sync": "{%count%} öğe eşitlenmemiş",

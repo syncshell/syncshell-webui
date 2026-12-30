@@ -1,4 +1,18 @@
 @layer features {
+  .conflict-count {
+    display: inline-block;
+    min-width: 20px;
+    margin-inline-start: var(--space-3);
+    padding: 1px 6px;
+    border-radius: 10px;
+    color: var(--color-page);
+    background: var(--color-warning);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+  }
+
   .conflict-review {
     max-width: 1500px;
     --review-action-width: 230px;

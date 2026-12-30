@@ -16,6 +16,8 @@ async function serveFiles(page) {
   };
   await page.route('**/rest/db/browse?*', (route) => {
     const query = new URL(route.request().url()).searchParams;
+    // The number of conflicts asks for all names, the tree never does.
+    if (!query.has('levels')) return route.fulfill({ json: [] });
     reads.push(query.get('prefix'));
     expect(query.get('levels')).toBe('0');
     return route.fulfill({ json: directories[query.get('prefix')] || [] });

@@ -1,4 +1,9 @@
 @layer features {
+  .folder-conflicts {
+    margin-inline-start: var(--space-4);
+    font-size: 13px;
+  }
+
   .folder-details > table > tbody > .folder-state-detail > th {
     padding-inline-start: 32px;
   }

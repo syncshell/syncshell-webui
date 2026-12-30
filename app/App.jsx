@@ -25,6 +25,7 @@ import { Login } from './features/authentication/Login.jsx';
 import { Notifications } from './features/notifications/Notifications.jsx';
 import { DialogHost } from './shell/DialogHost.jsx';
 import { Conflicts } from './features/conflicts/Conflicts.jsx';
+import { useConflictCounts } from './features/conflicts/useConflictCounts.mjs';
 import { LocaleContext } from './core/locale/LocaleContext.jsx';
 import { Icon } from './ui/Icon.jsx';
 import { DashboardTabs } from './shell/DashboardTabs.jsx';
@@ -39,6 +40,7 @@ export function App() {
     active: authenticated,
     onAuthExpired: () => location.reload(),
   });
+  const conflicts = useConflictCounts(api, state);
   const [locale, setLocale] = useState({ t: translator({}), locale: 'en' });
   const [activeTab, setActiveTab] = useState('files');
   const [action, setAction] = useState(null);
@@ -198,7 +200,11 @@ export function App() {
             )}
             {!state.ready && <p role="status">{t('Loading data...')}</p>}
             <div class="dashboard">
-              <DashboardTabs activeTab={activeTab} onSelect={setActiveTab} />
+              <DashboardTabs
+                activeTab={activeTab}
+                conflicts={Object.values(conflicts).reduce((a, b) => a + b, 0)}
+                onSelect={setActiveTab}
+              />
               <div class="tab-content">
                 <div
                   id="dashboard-files"
@@ -242,6 +248,7 @@ export function App() {
                               folder={folder}
                               progress={state.scanProgress[folder.id]}
                               info={state.model[folder.id]}
+                              conflicts={conflicts[folder.id]}
                               stats={state.folderStats[folder.id]}
                               rescan={() => session.rescan(folder.id)}
                               onAction={openAction}

@@ -793,6 +793,8 @@
   "You should never add or change anything locally in a \"{%receiveEncrypted%}\" folder.": "You should never add or change anything locally in a \"{{receiveEncrypted}}\" folder.",
   "Your email app should open to let you choose the recipient and send it from your own address.": "Your email app should open to let you choose the recipient and send it from your own address.",
   "Your SMS app should open to let you choose the recipient and send it from your own number.": "Your SMS app should open to let you choose the recipient and send it from your own number.",
+  "{%count%} conflict": "{%count%} conflict",
+  "{%count%} conflicts": "{%count%} conflicts",
   "{%count%} item changed only here": "{%count%} item changed only here",
   "{%count%} item failed": "{%count%} item failed",
   "{%count%} item out of sync": "{%count%} item out of sync",

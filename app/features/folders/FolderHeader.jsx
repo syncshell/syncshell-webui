@@ -6,6 +6,7 @@ import { folderStatePresentation, roleClass } from './folder-status.mjs';
 export function FolderHeader({
   folder,
   info,
+  conflicts,
   label,
   open,
   percent,
@@ -41,6 +42,14 @@ export function FolderHeader({
         </span>
         <span class="panel-title-text" title={folder.label || folder.id}>
           {folder.label || folder.id}
+          {conflicts > 0 && (
+            <span class="folder-conflicts status-warning">
+              {t(
+                conflicts === 1 ? '{%count%} conflict' : '{%count%} conflicts',
+                { count: conflicts },
+              )}
+            </span>
+          )}
         </span>
       </span>
     </button>

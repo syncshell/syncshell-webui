@@ -793,6 +793,15 @@
   "You should never add or change anything locally in a \"{%receiveEncrypted%}\" folder.": "ينبغي ألا تغير شيئا في المجلد المحلي في حالة كان \"{{receiveEncrypted}}\".",
   "Your email app should open to let you choose the recipient and send it from your own address.": "ينبغي أن يسمح تطبيق البريد الإلكتروني الخاص بك باختيار مستلم و أن يرسلها من عنوانك.",
   "Your SMS app should open to let you choose the recipient and send it from your own number.": "ينبغي أن يسمح تطبيق SMS لديك بأن تختار مستلما ويرسلها من رقمك.",
+  "{%count%} conflict": "تعارض واحد ({%count%})",
+  "{%count%} conflicts": {
+    "zero": "{%count%} تعارض",
+    "one": "تعارض واحد ({%count%})",
+    "two": "تعارضان ({%count%})",
+    "few": "{%count%} تعارضات",
+    "many": "{%count%} تعارضًا",
+    "other": "{%count%} تعارض"
+  },
   "{%count%} item changed only here": "تغيّر عنصر هنا فقط ({%count%})",
   "{%count%} item failed": "فشل عنصر ({%count%})",
   "{%count%} item out of sync": "عنصر خارج التزامن ({%count%})",

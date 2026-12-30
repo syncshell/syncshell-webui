@@ -9,7 +9,7 @@ const dashboardTabs = [
   { id: 'conflicts', label: 'Resolve sync conflicts' },
 ];
 
-export function DashboardTabs({ activeTab, onSelect }) {
+export function DashboardTabs({ activeTab, conflicts, onSelect }) {
   const { t } = useLocale();
   const items = dashboardTabs.map(({ id, label }) => ({
     id,
@@ -19,6 +19,12 @@ export function DashboardTabs({ activeTab, onSelect }) {
       <>
         {t(label)}
         {id === 'conflicts' ? ' ' + t('(beta)') : ''}
+        {id === 'conflicts' && conflicts > 0 && (
+          <>
+            {' '}
+            <span class="conflict-count">{conflicts}</span>
+          </>
+        )}
         {id === 'notifications' && (
           <span class="notification-indicator">
             <Icon

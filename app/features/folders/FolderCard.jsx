@@ -15,6 +15,7 @@ import './FolderCard.css';
 export function FolderCard({
   folder,
   info,
+  conflicts,
   stats,
   progress,
   api,
@@ -54,6 +55,7 @@ export function FolderCard({
         <FolderHeader
           folder={folder}
           info={info}
+          conflicts={conflicts}
           label={label}
           open={open}
           percent={percent}

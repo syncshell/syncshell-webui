@@ -791,6 +791,10 @@
   "You should never add or change anything locally in a \"{%receiveEncrypted%}\" folder.": "您永远不应该在本地添加或更改“{{receiveEncrypted}}”文件夹中的任何内容。",
   "Your email app should open to let you choose the recipient and send it from your own address.": "您的电子邮件应用应该打开，让您选择收件人并从自己的地址发送。",
   "Your SMS app should open to let you choose the recipient and send it from your own number.": "您的短信应用应该打开，让您选择接收者并从自己的号码发送。",
+  "{%count%} conflict": "{%count%} 个冲突",
+  "{%count%} conflicts": {
+    "other": "{%count%} 个冲突"
+  },
   "{%count%} item changed only here": "{%count%} 个项目仅在此处更改",
   "{%count%} item failed": "{%count%} 个项目失败",
   "{%count%} item out of sync": "{%count%} 个项目未同步",

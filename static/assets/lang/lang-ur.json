@@ -793,6 +793,11 @@
   "You should never add or change anything locally in a \"{%receiveEncrypted%}\" folder.": "\"{{receiveEncrypted}}\" فولڈر میں کبھی کچھ لوکل طور پر شامل یا تبدیل نہ کریں۔",
   "Your email app should open to let you choose the recipient and send it from your own address.": "آپ کی ای میل ایپ کھلے گی، جہاں آپ وصول کنندہ منتخب کر کے اپنے ایڈریس سے بھیج سکتے ہیں۔",
   "Your SMS app should open to let you choose the recipient and send it from your own number.": "آپ کی SMS ایپ کھلے گی، جہاں آپ وصول کنندہ منتخب کر کے اپنے نمبر سے بھیج سکتے ہیں۔",
+  "{%count%} conflict": "{%count%} ٹکراؤ",
+  "{%count%} conflicts": {
+    "one": "{%count%} ٹکراؤ",
+    "other": "{%count%} ٹکراؤ"
+  },
   "{%count%} item changed only here": "{%count%} آئٹم صرف یہاں بدلا",
   "{%count%} item failed": "{%count%} آئٹم ناکام",
   "{%count%} item out of sync": "{%count%} آئٹم سنک نہیں",
