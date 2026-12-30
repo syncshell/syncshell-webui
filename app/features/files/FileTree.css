@@ -155,7 +155,108 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-4);
+  }
+
+  /* As wide as both boxes, so that the bar goes from one to the other. */
+  .file-comparison {
+    width: fit-content;
+    max-width: 100%;
     margin-bottom: var(--space-3);
+  }
+
+  .file-progress {
+    display: flex;
+    height: 8px;
+    margin-top: var(--space-3);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--color-text-muted) 28%, transparent);
+    overflow: hidden;
+  }
+
+  .file-progress-part {
+    box-sizing: border-box;
+    transition: width 0.6s linear;
+  }
+
+  /* In some themes the accent color is a green too. */
+  .file-progress-part + .file-progress-part {
+    border-inline-start: 2px solid var(--color-page);
+  }
+
+  /* Green was here before, the accent color comes from other devices. Red
+     stays for what has failed. The greens are mixed, as some themes use the
+     same color for both. */
+  .file-progress-part,
+  .file-progress-key {
+    background: var(--part);
+  }
+
+  .reused {
+    --part: color-mix(in srgb, var(--color-success) 85%, var(--color-page));
+  }
+
+  .copiedFromOrigin {
+    --part: color-mix(in srgb, var(--color-success) 60%, var(--color-text));
+  }
+
+  .copiedFromElsewhere {
+    --part: repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-success) 60%, var(--color-text)) 0 3px,
+      transparent 3px 5px
+    );
+  }
+
+  .pulled {
+    --part: var(--color-accent);
+  }
+
+  .pulling {
+    --part: repeating-linear-gradient(
+        -45deg,
+        transparent 0 4px,
+        color-mix(in srgb, var(--color-accent) 45%, transparent) 4px 8px
+      )
+      0 0 / 11.314px 100%;
+  }
+
+  .file-progress-part.pulling {
+    animation: file-progress 0.9s linear infinite;
+  }
+
+  .file-progress-key {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-inline-end: 2px;
+    border-radius: 2px;
+    vertical-align: -1px;
+  }
+
+  /* The keys need the background of the bar, not the usual black. */
+  .file-progress-tooltip.in {
+    opacity: 1;
+  }
+
+  .file-progress-tooltip .tooltip-inner {
+    color: var(--color-text);
+    background: var(--color-page);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 30%);
+  }
+
+  .file-progress-tooltip.top .tooltip-arrow {
+    border-top-color: var(--color-border);
+  }
+
+  .file-progress-tooltip.bottom .tooltip-arrow {
+    border-bottom-color: var(--color-border);
+  }
+
+  @keyframes file-progress {
+    to {
+      background-position-x: 11.314px;
+    }
   }
 
   .file-versions > svg {
@@ -197,8 +298,13 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .file-fold {
+    .file-fold,
+    .file-progress-part {
       transition: none;
+    }
+
+    .file-progress-part.pulling {
+      animation: none;
     }
   }
 }

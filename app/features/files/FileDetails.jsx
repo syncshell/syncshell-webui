@@ -4,6 +4,7 @@ import { useLocale } from '../../core/locale/LocaleContext.jsx';
 import { Icon } from '../../ui/Icon.jsx';
 import { deviceName } from '../devices/device-status.mjs';
 import { compareVersions, sayAll } from './file-states.mjs';
+import { FileProgress } from './FileProgress.jsx';
 
 // A version names its device by the first letters of the ID.
 const nameOf = (devices, id) =>
@@ -69,6 +70,7 @@ export function FileDetails({ source, view, path, entry, level }) {
       </div>
     );
   const versions = compareVersions(answer.value);
+  const progress = entry.sync === 'warning' && view.progress?.[path];
   const holders = (answer.value.availability || [])
     .map(({ id }) => nameOf(devices, id))
     .filter((name, index, all) => name && all.indexOf(name) === index);
@@ -81,24 +83,27 @@ export function FileDetails({ source, view, path, entry, level }) {
       {!['Ignored', 'Failed'].includes(entry.state) && (
         <p>{t(versions.text)}</p>
       )}
-      <div class="file-versions">
-        <Version
-          title="Local"
-          where="this device"
-          file={versions.local}
-          devices={devices}
-        />
-        <Icon
-          name={versions.same ? 'equal' : 'not-equal'}
-          class={versions.same ? 'text-success' : 'status-warning'}
-          label={t(versions.same ? 'the same' : 'different')}
-        />
-        <Version
-          title="Global"
-          where="all devices"
-          file={versions.global}
-          devices={devices}
-        />
+      <div class="file-comparison">
+        <div class="file-versions">
+          <Version
+            title="Local"
+            where="this device"
+            file={versions.local}
+            devices={devices}
+          />
+          <Icon
+            name={versions.same ? 'equal' : 'not-equal'}
+            class={versions.same ? 'text-success' : 'status-warning'}
+            label={t(versions.same ? 'the same' : 'different')}
+          />
+          <Version
+            title="Global"
+            where="all devices"
+            file={versions.global}
+            devices={devices}
+          />
+        </div>
+        {progress && <FileProgress progress={progress} />}
       </div>
       <p>
         <strong>{t('Can be fetched from')}</strong>:{' '}

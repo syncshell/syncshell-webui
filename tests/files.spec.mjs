@@ -90,6 +90,49 @@ test('the file tree unfolds by mouse and says what each file is', async ({
   await expect(row('budget.ods')).toHaveCount(0);
 });
 
+test('a file on its way shows how much of it is here and where that came from', async ({
+  page,
+  syncthing,
+}) => {
+  syncthing.configure({ model: out });
+  await serveFiles(page);
+  await page.goto('/');
+  const tree = page.getByRole('tree', { name: 'Files' });
+  await tree.getByText('Folder under test').click();
+  await tree.getByText('letter.odt').click();
+  await expect(tree.getByText('Global')).toBeVisible();
+  const bar = tree.getByRole('progressbar', { name: 'Syncing' });
+  await expect(bar).toHaveCount(0);
+
+  await syncthing.emitEvent({
+    id: 2,
+    type: 'DownloadProgress',
+    data: {
+      'test-folder': {
+        'letter.odt': {
+          total: 10,
+          reused: 0,
+          copiedFromOrigin: 3,
+          copiedFromElsewhere: 0,
+          pulled: 2,
+          pulling: 1,
+          bytesTotal: 6800,
+          bytesDone: 3400,
+        },
+      },
+    },
+  });
+  await expect(bar).toHaveAttribute('aria-valuenow', '50');
+  await bar.hover();
+  const tip = page.getByRole('tooltip').filter({ hasText: 'Downloaded' });
+  await expect(tip).toContainText('Copied from original30%');
+  await expect(tip).toContainText('Downloaded20%');
+  await expect(tip).not.toContainText('Reused');
+
+  await syncthing.emitEvent({ id: 3, type: 'DownloadProgress', data: {} });
+  await expect(bar).toHaveCount(0);
+});
+
 test('the file tree works from the keyboard with one tab stop', async ({
   page,
   syncthing,

@@ -10,7 +10,11 @@ function bindTooltip(trigger, tip) {
     if (!tip.matches(':popover-open')) return;
     const rect = trigger.getBoundingClientRect();
     const bounds = tip.getBoundingClientRect();
-    const above = rect.top > bounds.height + 8;
+    // Below, when what is above is needed to understand the tooltip.
+    const above =
+      rect.top > bounds.height + 8 &&
+      (!tip.classList.contains('prefer-below') ||
+        rect.bottom + bounds.height + 8 > innerHeight);
     tip.classList.toggle('top', above);
     tip.classList.toggle('bottom', !above);
     tip.style.top =
