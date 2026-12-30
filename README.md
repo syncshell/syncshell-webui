@@ -29,16 +29,16 @@
 </p>
 
 Syncshell Web UI is a web interface for
-[Syncthing](https://github.com/syncthing/syncthing), served by Syncthing itself.
-It shows every file with its state, finds sync conflicts, answers notifications,
-and manages folders, devices, and settings. It works with any Syncthing, on its
-own or with the [Syncshell plugin](https://github.com/syncshell/syncshell).
+[Syncthing](https://github.com/syncthing/syncthing). You open it in the browser,
+like Syncthing's own page. It shows the state of every file and lists sync
+conflicts and notifications. You can also change folders, devices, and settings.
+It works with any Syncthing, on its own or with the
+[Syncshell plugin](https://github.com/syncshell/syncshell).
 
-It belongs to the [Syncshell family](https://syncshell.io), like the
+It is part of the [Syncshell family](https://syncshell.io), like the
 [desktop app](https://github.com/syncshell/syncshell-gui) and the
-[TUI](https://github.com/syncshell/syncshell-tui), but does not need them.
-Syncthing supplies the login and the synchronization, and the release carries
-everything else: no other server, no CDN.
+[TUI](https://github.com/syncshell/syncshell-tui), but works without them. All
+you need is Syncthing. The page loads nothing from other websites.
 
 ![Files with their sync state on the left, folders with their activity on the right](assets/overview.png)
 
@@ -91,17 +91,16 @@ https://github.com/user-attachments/assets/313b1671-e1e1-4a07-a173-3518cf1e23e3
   their number on the tab. With the plugin, open them, or get a lost file back
   from its copy
 - **Notifications:** new devices, offered folders, and messages in one place
-- **Careful:** saves only what you changed, and asks before it removes a folder
-  or drops what you typed
+- **Asks first:** before it removes a folder or throws away what you typed
 - **Dark and light themes:** with the plugin, also the colors of your desktop
 - **Your language:** 17 of them, see [below](#language)
 
 ## Flavors
 
-One Web UI in many looks. It has its own, called modern, in light and dark.
-Opened through the [Syncshell plugin](https://github.com/syncshell/syncshell),
-it also takes the colors of your desktop. The third picture is Syncthing's own
-page for comparison.
+The Web UI has its own theme, called modern, in light and dark. Opened through
+the [Syncshell plugin](https://github.com/syncshell/syncshell), it also takes
+the colors of your desktop. The third picture is Syncthing's own page for
+comparison.
 
 <table>
   <tr>
@@ -142,8 +141,8 @@ Both use the same API of Syncthing. What is different here:
 - **Resolve sync conflicts (beta):** a tab lists the conflict files of all
   folders. Autoresolve gives a conflict copy its original name back if that name
   is free, and never overwrites a file.
-- **Notifications:** a tab of their own instead of boxes above everything. Its
-  dot has the color of the most urgent message and goes when all are answered.
+- **Notifications:** they have their own tab and no longer push your folders
+  down. A dot on the tab shows that something is waiting.
 - **Smaller frontend:** the small [Preact](https://github.com/preactjs/preact)
   replaces [AngularJS, whose support ended in 2022](https://angularjs.org/), and
   most of the old JavaScript libraries are gone.
@@ -225,21 +224,7 @@ template, its browser refresh helper and `host-palette.json`, which maps a
 shell's semantic colors onto that template. Tests assert the current API,
 rendering and formatting contracts directly.
 
-## Plugin integration
+## License
 
-The plugin imports the same compiled archive, pins its checksum, and supplies
-Omarchy palette values to the included template. Material You shells such as Dux
-Shell export semantic roles instead (background, surfaces, foreground, muted,
-border, accent, success, warning, danger, info); `host-palette.json` defines how
-those fill the template, and the contrast suite covers Dux Shell's default
-theme. The plugin's Go bridge provides optional local file actions. Without a
-plugin grant, ordinary Syncthing operations remain available and local file
-actions report unavailable access.
-
-Open the page through the plugin's **Web UI** button to use them. Syncthing and
-the desktop have to run as the same user. Containers, tunnels, relative paths
-and symlinked paths are not supported, and permission errors leave files
-unchanged. If the buttons stop working, open the page through the plugin again.
-
-This is a third-party Syncthing interface. Original authors and dependency
-licenses remain credited in About and in the release.
+This is not an official Syncthing project. All authors and licenses are listed
+under About.

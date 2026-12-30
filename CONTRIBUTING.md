@@ -56,6 +56,15 @@ adapters or lifecycle hooks. Pass their results into pure reducers, selectors,
 normalizers, and validators. Do not introduce a global state framework, barrel
 files, or wrappers that merely hide an import path.
 
+## Colors from the plugin
+
+The plugin imports the same compiled archive, pins its checksum, and supplies
+Omarchy palette values to the included template. Material You shells such as Dux
+Shell export semantic roles instead (background, surfaces, foreground, muted,
+border, accent, success, warning, danger, info); `host-palette.json` defines how
+those fill the template, and the contrast suite covers Dux Shell's default
+theme.
+
 ## Styles
 
 Feature and shared-component CSS lives beside its owner. `app/styles/` contains
