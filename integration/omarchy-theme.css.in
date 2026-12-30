@@ -135,6 +135,14 @@ li.hidden-xs:hover,
   background-color: {{selection}};
 }
 
+.pagination > .active > a,
+.pagination > .active > a:hover,
+.pagination > .active > a:focus {
+  color: var(--color-accent-text, #fff);
+  background-color: {{accent}};
+  border-color: {{accent}};
+}
+
 .btn-primary,
 .panel-progress,
 .progress-bar {

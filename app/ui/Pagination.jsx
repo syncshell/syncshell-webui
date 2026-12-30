@@ -1,10 +1,11 @@
 import { useLocale } from '../core/locale/LocaleContext.jsx';
-import { paginationPages } from './pagination.mjs';
+import { pageSizes, paginationPages } from './pagination.mjs';
 
 export function Pagination({ page, perpage, total, onPage, onSize }) {
   const { t } = useLocale();
   const pages = paginationPages(page, total, perpage);
   const last = Math.ceil(total / perpage);
+  const sizes = pageSizes(total);
   function change(event, next) {
     event.preventDefault();
     if (typeof next === 'number' && next >= 1 && next <= last && next !== page)
@@ -54,22 +55,27 @@ export function Pagination({ page, perpage, total, onPage, onSize }) {
           </li>
         </ul>
       )}
-      <ul class="pagination pull-right">
-        {[10, 25, 50].map((size) => (
-          <li key={size} class={size === perpage ? 'active' : ''}>
-            <a
-              href="#page-size"
-              onClick={(event) => {
-                event.preventDefault();
-                onPage(Math.min(page, Math.max(1, Math.ceil(total / size))));
-                onSize(size);
-              }}
+      {sizes.length > 0 && (
+        <ul class="pagination pull-right">
+          {sizes.map((size) => (
+            <li
+              key={size}
+              class={size === Math.min(perpage, sizes.at(-1)) ? 'active' : ''}
             >
-              {size}
-            </a>
-          </li>
-        ))}
-      </ul>
+              <a
+                href="#page-size"
+                onClick={(event) => {
+                  event.preventDefault();
+                  onPage(Math.min(page, Math.max(1, Math.ceil(total / size))));
+                  onSize(size);
+                }}
+              >
+                {size}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
       <div class="clearfix" />
     </>
   );

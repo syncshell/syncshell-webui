@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { paginationPages } from '../app/ui/pagination.mjs';
+import { pageSizes, paginationPages } from '../app/ui/pagination.mjs';
 
 const page = (number) => ({ type: 'page', number });
 const gap = (position) => ({ type: 'gap', position });
@@ -72,4 +72,17 @@ test('pagination keeps the ends and a nine-item window around the active page', 
     ],
   ])
     assert.deepEqual(paginationPages(currentPage, total, 10), expected);
+});
+
+test('a page size is offered only when the list is longer than the one before', () => {
+  for (const [total, expected] of [
+    [0, []],
+    [1, []],
+    [10, []],
+    [11, [10, 25]],
+    [25, [10, 25]],
+    [26, [10, 25, 50]],
+    [500, [10, 25, 50]],
+  ])
+    assert.deepEqual(pageSizes(total), expected);
 });

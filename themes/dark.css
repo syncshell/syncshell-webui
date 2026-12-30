@@ -306,6 +306,14 @@ li.hidden-xs:hover {
   background-color: #484848;
 }
 
+.pagination > .active > a,
+.pagination > .active > a:hover,
+.pagination > .active > a:focus {
+  color: #fff;
+  background-color: #217dbb;
+  border-color: #217dbb;
+}
+
 /* progress bars */
 .progress-bar {
   background-color: #217dbb;

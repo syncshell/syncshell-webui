@@ -27,3 +27,13 @@ export function paginationPages(current, itemCount, perPage) {
     return page(start + index);
   });
 }
+
+const PAGE_SIZES = [10, 25, 50];
+
+/** The page sizes that make a difference: none for a list that fits anyway. */
+export function pageSizes(total) {
+  const sizes = PAGE_SIZES.filter(
+    (_, index) => index === 0 || total > PAGE_SIZES[index - 1],
+  );
+  return sizes.length > 1 ? sizes : [];
+}
