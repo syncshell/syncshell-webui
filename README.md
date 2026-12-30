@@ -81,7 +81,7 @@ everything else: no other server, no CDN.
 
 Files, a sync conflict, a new folder, devices, themes and languages.
 
-https://github.com/user-attachments/assets/682cdc81-91f2-418d-b400-4072d350cd71
+https://github.com/user-attachments/assets/313b1671-e1e1-4a07-a173-3518cf1e23e3
 
 ## What you get
 
