@@ -1,0 +1,97 @@
+@layer components {
+  .transfer-bar {
+    display: flex;
+    height: 8px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--color-text-muted) 28%, transparent);
+    overflow: hidden;
+  }
+
+  .transfer-part {
+    box-sizing: border-box;
+    transition: width 0.6s linear;
+  }
+
+  /* In some themes the accent color is a green too. */
+  .transfer-part + .transfer-part {
+    border-inline-start: 2px solid var(--color-page);
+  }
+
+  /* Green was here before, the accent color comes from other devices. Red
+     stays for what has failed. The greens are mixed, as some themes use the
+     same color for both. */
+  .transfer-part,
+  .transfer-key {
+    background: var(--part);
+  }
+
+  .reused {
+    --part: color-mix(in srgb, var(--color-success) 85%, var(--color-page));
+  }
+
+  .copiedFromOrigin {
+    --part: color-mix(in srgb, var(--color-success) 60%, var(--color-text));
+  }
+
+  .copiedFromElsewhere {
+    --part: repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-success) 60%, var(--color-text)) 0 3px,
+      transparent 3px 5px
+    );
+  }
+
+  .pulled {
+    --part: var(--color-accent);
+  }
+
+  .pulling {
+    --part: repeating-linear-gradient(
+        -45deg,
+        transparent 0 4px,
+        color-mix(in srgb, var(--color-accent) 45%, transparent) 4px 8px
+      )
+      0 0 / 11.314px 100%;
+  }
+
+  .transfer-part.pulling {
+    animation: transfer-move 0.9s linear infinite;
+  }
+
+  .transfer-key {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-inline-end: 2px;
+    border-radius: 2px;
+    vertical-align: -1px;
+  }
+
+  @keyframes transfer-move {
+    to {
+      background-position-x: 11.314px;
+    }
+  }
+
+  .transfer-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-3);
+  }
+
+  .transfer-amount {
+    margin-bottom: var(--space-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .transfer-part {
+      transition: none;
+    }
+
+    .transfer-part.pulling {
+      animation: none;
+    }
+  }
+}

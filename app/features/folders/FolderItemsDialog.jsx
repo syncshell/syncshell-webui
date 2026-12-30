@@ -2,7 +2,10 @@ import { useEffect, useState } from 'preact/hooks';
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
 import { Pagination } from '../../ui/Pagination.jsx';
 import { Dialog } from '../../ui/Dialog.jsx';
-import { TransferProgress } from '../transfers/TransferProgress.jsx';
+import {
+  TransferLegend,
+  TransferProgress,
+} from '../transfers/TransferProgress.jsx';
 import { Tooltip } from '../../ui/Tooltip.jsx';
 import { itemViews, needIcons, pageItems } from './folder-items.mjs';
 import { unitPrefixed } from '../../../client/format.mjs';
@@ -135,7 +138,7 @@ export function FolderItemsDialog({
           {error}
         </p>
       )}
-      {kind === 'need' && progressEnabled && <TransferProgress legend />}
+      {kind === 'need' && progressEnabled && <TransferLegend />}
       <table
         class="table table-striped table-condensed folder-items-table"
         aria-busy={loading}

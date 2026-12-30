@@ -2,7 +2,10 @@ import { useRef } from 'preact/hooks';
 import { unitPrefixed } from '../../../client/format.mjs';
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
 import { useTooltip } from '../../ui/useTooltip.mjs';
-import { transferSegments } from '../transfers/transferPresentation.mjs';
+import {
+  shownSegments,
+  TransferParts,
+} from '../transfers/TransferProgress.jsx';
 
 /** How much of the latest version is here, from the local to the global box. */
 export function FileProgress({ progress }) {
@@ -10,13 +13,12 @@ export function FileProgress({ progress }) {
   const bar = useRef();
   const tip = useRef();
   useTooltip(bar, tip);
-  const parts = transferSegments.filter(({ key }) => progress[key] > 0);
   const done = Math.floor((100 * progress.bytesDone) / progress.bytesTotal);
   return (
     <>
       <div
         ref={bar}
-        class="file-progress"
+        class="transfer-bar"
         role="progressbar"
         tabIndex="0"
         aria-label={t('Syncing')}
@@ -24,13 +26,7 @@ export function FileProgress({ progress }) {
         aria-valuemax={100}
         aria-valuenow={done}
       >
-        {parts.map(({ key }) => (
-          <div
-            key={key}
-            class={`file-progress-part ${key}`}
-            style={{ width: progress[key] + '%' }}
-          />
-        ))}
+        <TransferParts progress={progress} />
       </div>
       <div
         ref={tip}
@@ -40,10 +36,10 @@ export function FileProgress({ progress }) {
       >
         <div class="tooltip-arrow" />
         <div class="tooltip-inner">
-          {parts.map(({ key, label }) => (
+          {shownSegments(progress).map(({ key, label }) => (
             <div key={key}>
               <span>
-                <i class={`file-progress-key ${key}`} /> {t(label)}
+                <i class={`transfer-key ${key}`} /> {t(label)}
               </span>
               <span>{Math.round(progress[key])}%</span>
             </div>

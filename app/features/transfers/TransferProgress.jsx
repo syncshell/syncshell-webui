@@ -1,41 +1,51 @@
 import { unitPrefixed } from '../../../client/format.mjs';
 import { useLocale } from '../../core/locale/LocaleContext.jsx';
 import { transferSegments } from './transferPresentation.mjs';
+import './TransferProgress.css';
 
-export function TransferProgress({ progress, legend = false }) {
+export const shownSegments = (progress) =>
+  transferSegments.filter(({ key }) => progress[key] > 0);
+
+export function TransferParts({ progress }) {
+  return shownSegments(progress).map(({ key }) => (
+    <div
+      key={key}
+      class={`transfer-part ${key}`}
+      style={{ width: progress[key] + '%' }}
+    />
+  ));
+}
+
+export function TransferLegend() {
+  const { t } = useLocale();
+  return (
+    <div class="transfer-legend">
+      {transferSegments.map(({ key, label }) => (
+        <span key={key}>
+          <i class={`transfer-key ${key}`} /> {t(label)}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function TransferProgress({ progress }) {
   const { t } = useLocale();
   return (
     <div
-      class="progress"
-      role={legend ? undefined : 'progressbar'}
-      aria-label={legend ? undefined : t('Downloading')}
-      aria-valuemin={legend ? undefined : 0}
-      aria-valuemax={legend ? undefined : progress.bytesTotal}
-      aria-valuenow={legend ? undefined : progress.bytesDone}
+      role="progressbar"
+      aria-label={t('Downloading')}
+      aria-valuemin={0}
+      aria-valuemax={progress.bytesTotal}
+      aria-valuenow={progress.bytesDone}
     >
-      {transferSegments.map(({ key, label, color }) => (
-        <div
-          key={key}
-          class={`progress-bar ${color ? 'progress-bar-' + color : ''}`}
-          style={{
-            width:
-              (legend
-                ? 20
-                : Number.isFinite(progress[key])
-                  ? progress[key]
-                  : 0) + '%',
-          }}
-          title={t(label)}
-        >
-          {legend && <span class="show">{t(label)}</span>}
-        </div>
-      ))}
-      {!legend && (
-        <span class="show frontal">
-          {unitPrefixed(progress.bytesDone, true)}B /{' '}
-          {unitPrefixed(progress.bytesTotal, true)}B
-        </span>
-      )}
+      <div class="transfer-amount">
+        {unitPrefixed(progress.bytesDone, true)}B /{' '}
+        {unitPrefixed(progress.bytesTotal, true)}B
+      </div>
+      <div class="transfer-bar">
+        <TransferParts progress={progress} />
+      </div>
     </div>
   );
 }
