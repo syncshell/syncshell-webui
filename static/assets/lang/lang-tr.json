@@ -318,6 +318,7 @@
   "It was deleted on all devices.": "Tüm cihazlarda silindi.",
   "It was deleted on another device and will be deleted here.": "Başka bir cihazda silindi, burada da silinecek.",
   "items": "öğe",
+  "Items per page": "Sayfa başına öğe",
   "Items still needed by this remote device across shared folders, including pending deletions. Click the count to view the remaining work.": "Bekleyen silmeler dahil, paylaşılan klasörlerde bu uzak cihazın hâlâ ihtiyaç duyduğu öğeler. Kalan işi görmek için sayıya tıklayın.",
   "Items Syncthing could not synchronize. Click the count to see the affected paths and their individual errors.": "Syncthing'in eşitleyemediği öğeler. Etkilenen yolları ve her birinin hatasını görmek için sayıya tıklayın.",
   "Items this device still needs to synchronize with other devices. The size counts whole files; reusing existing data can reduce the amount actually downloaded. Click the value to see the items.": "Bu cihazın diğer cihazlarla hâlâ eşitlemesi gereken öğeler. Boyut, dosyaların tamamını sayar; mevcut verilerin yeniden kullanılması gerçekte indirilen miktarı azaltabilir. Öğeleri görmek için değere tıklayın.",

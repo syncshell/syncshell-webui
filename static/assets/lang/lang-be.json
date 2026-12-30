@@ -318,6 +318,7 @@
   "It was deleted on all devices.": "Выдалена на ўсіх прыладах.",
   "It was deleted on another device and will be deleted here.": "Выдалена на іншай прыладзе і будзе выдалена тут.",
   "items": "элементаў",
+  "Items per page": "Элементаў на старонцы",
   "Items still needed by this remote device across shared folders, including pending deletions. Click the count to view the remaining work.": "Элементы ў абагуленых каталогах, якіх яшчэ не хапае гэтай аддаленай прыладзе, у тым ліку незавершаныя выдаленні. Націсніце на лік, каб убачыць, што засталося.",
   "Items Syncthing could not synchronize. Click the count to see the affected paths and their individual errors.": "Элементы, якія Syncthing не ўдалося сінхранізаваць. Націсніце на лік, каб убачыць шляхі і памылкі.",
   "Items this device still needs to synchronize with other devices. The size counts whole files; reusing existing data can reduce the amount actually downloaded. Click the value to see the items.": "Элементы, якія гэтай прыладзе яшчэ трэба сінхранізаваць з іншымі. Памер паказаны для цэлых файлаў; дзякуючы наяўным даным спампаваць, магчыма, давядзецца менш. Націсніце на значэнне, каб убачыць элементы.",

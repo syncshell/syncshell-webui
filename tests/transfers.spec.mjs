@@ -66,6 +66,7 @@ test('needed files show event progress, prioritize a file and refresh when it fi
   });
   await expect(bar).toHaveAttribute('aria-valuenow', '512');
   await expect(bar).toContainText('512 B / 2 KiB');
+  await expect(dialog.getByLabel('Items per page')).toBeDisabled();
   await dialog.getByRole('button', { name: 'Move to top of queue' }).click();
   expect(priority).toBe('queued.txt');
   await expect.poll(() => !!pending).toBe(true);

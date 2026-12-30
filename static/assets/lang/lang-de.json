@@ -318,6 +318,7 @@
   "It was deleted on all devices.": "Auf allen Geräten gelöscht.",
   "It was deleted on another device and will be deleted here.": "Auf einem anderen Gerät gelöscht, wird auch hier gelöscht.",
   "items": "Elemente",
+  "Items per page": "Einträge pro Seite",
   "Items still needed by this remote device across shared folders, including pending deletions. Click the count to view the remaining work.": "Elemente in geteilten Ordnern, die diesem externen Gerät noch fehlen, einschließlich ausstehender Löschungen. Auf die Anzahl klicken, um sie anzuzeigen.",
   "Items Syncthing could not synchronize. Click the count to see the affected paths and their individual errors.": "Elemente, die Syncthing nicht synchronisieren konnte. Auf die Anzahl klicken, um die betroffenen Pfade und ihre Fehler zu sehen.",
   "Items this device still needs to synchronize with other devices. The size counts whole files; reusing existing data can reduce the amount actually downloaded. Click the value to see the items.": "Elemente, die dieses Gerät noch mit anderen Geräten synchronisieren muss. Die Größe zählt ganze Dateien; durch Wiederverwendung vorhandener Daten kann tatsächlich weniger heruntergeladen werden. Auf den Wert klicken, um die Elemente zu sehen.",

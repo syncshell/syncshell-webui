@@ -318,6 +318,7 @@
   "It was deleted on all devices.": "Sudah dihapus di semua perangkat.",
   "It was deleted on another device and will be deleted here.": "Sudah dihapus di perangkat lain dan akan dihapus di sini.",
   "items": "berkas",
+  "Items per page": "Berkas per halaman",
   "Items still needed by this remote device across shared folders, including pending deletions. Click the count to view the remaining work.": "Berkas yang masih dibutuhkan perangkat jarak jauh ini di folder yang dibagi, termasuk penghapusan yang tertunda. Klik angkanya untuk melihat sisanya.",
   "Items Syncthing could not synchronize. Click the count to see the affected paths and their individual errors.": "Berkas yang tidak dapat disinkron oleh Syncthing. Klik angkanya untuk melihat lokasi yang terdampak dan galatnya masing-masing.",
   "Items this device still needs to synchronize with other devices. The size counts whole files; reusing existing data can reduce the amount actually downloaded. Click the value to see the items.": "Berkas yang masih perlu disinkron perangkat ini dengan perangkat lain. Ukurannya menghitung berkas utuh; dengan menggunakan kembali data yang ada, jumlah yang benar-benar diunduh bisa lebih kecil. Klik nilainya untuk melihat berkasnya.",

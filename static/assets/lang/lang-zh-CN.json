@@ -317,6 +317,7 @@
   "It was deleted on all devices.": "已在所有设备上删除。",
   "It was deleted on another device and will be deleted here.": "已在另一台设备上删除，此处也将删除。",
   "items": "条目",
+  "Items per page": "每页条目数",
   "Items still needed by this remote device across shared folders, including pending deletions. Click the count to view the remaining work.": "此远程设备在共享文件夹中仍需要的项目，包括待删除项。点击数量查看剩余工作。",
   "Items Syncthing could not synchronize. Click the count to see the affected paths and their individual errors.": "Syncthing 无法同步的项目。点击数量查看受影响的路径及其各自的错误。",
   "Items this device still needs to synchronize with other devices. The size counts whole files; reusing existing data can reduce the amount actually downloaded. Click the value to see the items.": "此设备仍需与其他设备同步的项目。大小按整个文件计算；复用现有数据可减少实际下载量。点击该值查看项目。",

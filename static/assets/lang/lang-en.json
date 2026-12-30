@@ -318,6 +318,7 @@
   "It was deleted on all devices.": "It was deleted on all devices.",
   "It was deleted on another device and will be deleted here.": "It was deleted on another device and will be deleted here.",
   "items": "items",
+  "Items per page": "Items per page",
   "Items still needed by this remote device across shared folders, including pending deletions. Click the count to view the remaining work.": "Items still needed by this remote device across shared folders, including pending deletions. Click the count to view the remaining work.",
   "Items Syncthing could not synchronize. Click the count to see the affected paths and their individual errors.": "Items Syncthing could not synchronize. Click the count to see the affected paths and their individual errors.",
   "Items this device still needs to synchronize with other devices. The size counts whole files; reusing existing data can reduce the amount actually downloaded. Click the value to see the items.": "Items this device still needs to synchronize with other devices. The size counts whole files; reusing existing data can reduce the amount actually downloaded. Click the value to see the items.",

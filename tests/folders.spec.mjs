@@ -95,15 +95,14 @@ test('divergence exposes compact child rows and a working paged error dialog', a
   await dialog.getByRole('link', { name: 'Next', exact: true }).click();
   await expect.poll(() => requests.at(-1)?.page).toBe('2');
   await expect(dialog.locator('table')).toHaveAttribute('aria-busy', 'false');
-  await dialog.getByRole('link', { name: '25', exact: true }).click();
-  await expect.poll(() => requests.at(-1)?.perpage).toBe('25');
-  await expect.poll(() => requests.at(-1)?.page).toBe('1');
-  await expect(dialog.getByRole('link', { name: '50' })).toHaveCount(0);
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(dialog.getByRole('link', { name: '25', exact: true })).toHaveCSS(
+  await expect(dialog.getByRole('link', { name: '2', exact: true })).toHaveCSS(
     'background-color',
     'rgb(33, 125, 187)',
   );
+  await dialog.getByLabel('Items per page').selectOption('25');
+  await expect.poll(() => requests.at(-1)?.perpage).toBe('25');
+  await expect.poll(() => requests.at(-1)?.page).toBe('1');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(

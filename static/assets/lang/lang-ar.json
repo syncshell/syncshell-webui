@@ -318,6 +318,7 @@
   "It was deleted on all devices.": "حُذِف على كل الأجهزة.",
   "It was deleted on another device and will be deleted here.": "حُذِف على جهاز آخر وسيُحذف هنا.",
   "items": "العناصر",
+  "Items per page": "العناصر في كل صفحة",
   "Items still needed by this remote device across shared folders, including pending deletions. Click the count to view the remaining work.": "العناصر التي ما زال هذا الجهاز البعيد يحتاج إليها في المجلدات المشتركة، بما فيها عمليات الحذف المعلقة. انقر على العدد لعرض ما تبقى.",
   "Items Syncthing could not synchronize. Click the count to see the affected paths and their individual errors.": "العناصر التي تعذّرت على Syncthing مزامنتها. انقر على العدد لعرض المسارات المتأثرة وخطأ كل منها.",
   "Items this device still needs to synchronize with other devices. The size counts whole files; reusing existing data can reduce the amount actually downloaded. Click the value to see the items.": "العناصر التي ما زال على هذا الجهاز مزامنتها مع الأجهزة الأخرى. يشمل الحجم الملفات كاملة؛ وقد تقلل إعادة استخدام البيانات الموجودة مقدار ما يُحمَّل فعليًا. انقر على القيمة لعرض العناصر.",

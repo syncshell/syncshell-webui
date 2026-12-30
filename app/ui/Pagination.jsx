@@ -1,11 +1,13 @@
 import { useLocale } from '../core/locale/LocaleContext.jsx';
-import { pageSizes, paginationPages } from './pagination.mjs';
+import { paginationPages } from './pagination.mjs';
+import './Pagination.css';
+
+const PAGE_SIZES = [10, 25, 50];
 
 export function Pagination({ page, perpage, total, onPage, onSize }) {
   const { t } = useLocale();
   const pages = paginationPages(page, total, perpage);
   const last = Math.ceil(total / perpage);
-  const sizes = pageSizes(total);
   function change(event, next) {
     event.preventDefault();
     if (typeof next === 'number' && next >= 1 && next <= last && next !== page)
@@ -55,27 +57,25 @@ export function Pagination({ page, perpage, total, onPage, onSize }) {
           </li>
         </ul>
       )}
-      {sizes.length > 0 && (
-        <ul class="pagination pull-right">
-          {sizes.map((size) => (
-            <li
-              key={size}
-              class={size === Math.min(perpage, sizes.at(-1)) ? 'active' : ''}
-            >
-              <a
-                href="#page-size"
-                onClick={(event) => {
-                  event.preventDefault();
-                  onPage(Math.min(page, Math.max(1, Math.ceil(total / size))));
-                  onSize(size);
-                }}
-              >
-                {size}
-              </a>
-            </li>
+      <label class="page-size pull-right">
+        {t('Items per page')}
+        <select
+          class="form-control input-sm"
+          disabled={total <= PAGE_SIZES[0]}
+          value={perpage}
+          onChange={(event) => {
+            const size = Number(event.currentTarget.value);
+            onPage(Math.min(page, Math.max(1, Math.ceil(total / size))));
+            onSize(size);
+          }}
+        >
+          {PAGE_SIZES.map((size) => (
+            <option key={size} value={size}>
+              {size}
+            </option>
           ))}
-        </ul>
-      )}
+        </select>
+      </label>
       <div class="clearfix" />
     </>
   );

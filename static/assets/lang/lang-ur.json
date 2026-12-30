@@ -318,6 +318,7 @@
   "It was deleted on all devices.": "یہ تمام ڈیوائسز پر حذف ہو چکا ہے۔",
   "It was deleted on another device and will be deleted here.": "یہ کسی اور ڈیوائس پر حذف ہوا ہے اور یہاں بھی حذف ہو جائے گا۔",
   "items": "آئٹمز",
+  "Items per page": "فی صفحہ آئٹمز",
   "Items still needed by this remote device across shared folders, including pending deletions. Click the count to view the remaining work.": "شیئر کیے گئے فولڈرز میں وہ آئٹمز جو اس ریموٹ ڈیوائس کو ابھی چاہییں، بشمول وہ جو ابھی حذف ہونے ہیں۔ باقی کام دیکھنے کے لیے تعداد پر کلک کریں۔",
   "Items Syncthing could not synchronize. Click the count to see the affected paths and their individual errors.": "وہ آئٹمز جنہیں Syncthing سنک نہیں کر سکا۔ متاثرہ پاتھ اور ہر ایک کی خرابی دیکھنے کے لیے تعداد پر کلک کریں۔",
   "Items this device still needs to synchronize with other devices. The size counts whole files; reusing existing data can reduce the amount actually downloaded. Click the value to see the items.": "وہ آئٹمز جو اس ڈیوائس کو ابھی دوسری ڈیوائسز کے ساتھ سنک کرنے ہیں۔ سائز میں پوری فائلیں گنی جاتی ہیں؛ موجودہ ڈیٹا دوبارہ استعمال ہونے سے اصل ڈاؤن لوڈ کم ہو سکتا ہے۔ آئٹمز دیکھنے کے لیے تعداد پر کلک کریں۔",
