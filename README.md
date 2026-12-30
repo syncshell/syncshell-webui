@@ -18,8 +18,8 @@
     ></a>
   <a href="https://github.com/syncthing/syncthing/releases/tag/v2.1.3">
     <img
-      alt="Tested with Syncthing ≥ v2.1.3"
-      src="https://img.shields.io/badge/tested%20Syncthing-%E2%89%A5%20v2.1.3-26b6db?style=flat-square&amp;logo=syncthing&amp;logoColor=white&amp;labelColor=2e3440"
+      alt="Syncthing ≥ v2.1.3"
+      src="https://img.shields.io/badge/Syncthing-%E2%89%A5%20v2.1.3-26b6db?style=flat-square&amp;logo=syncthing&amp;logoColor=white&amp;labelColor=2e3440"
     ></a>
   <a href="LICENSE">
     <img
